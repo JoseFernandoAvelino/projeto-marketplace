@@ -1,38 +1,61 @@
 import { MaterialIcons } from "@expo/vector-icons";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import { urlDaImagem } from "../lib/api";
+import { formatarPreco, Produto, rotuloDeVenda } from "../lib/produtos";
 
 interface AnuncioPerfilCardProps {
-  titulo: string;
-  preco: string;
-  local: string;
-  visualizacoes?: number;
-  imagem?: string;
-  pausado: boolean;
-  destacado?: boolean;
+  produto: Produto;
   ocupado?: boolean;
-  onPress?: () => void;
-  onEditar?: () => void;
+  onPress: () => void;
+  onEditar: () => void;
   onAlternarPausa: () => void;
-  onExcluir: () => void;
+  onAlternarVenda: () => void;
   onDestacar: () => void;
+  onExcluir: () => void;
+}
+
+interface AcaoProps {
+  titulo: string;
+  icone: keyof typeof MaterialIcons.glyphMap;
+  cor: string;
+  desativada?: boolean;
+  onPress: () => void;
+}
+
+function Acao({ titulo, icone, cor, desativada, onPress }: AcaoProps) {
+  return (
+    <TouchableOpacity
+      className="flex-1 items-center justify-center py-1"
+      onPress={onPress}
+      disabled={desativada}
+    >
+      <MaterialIcons name={icone} size={18} color={cor} />
+      <Text
+        className="text-[10px] font-bold mt-0.5"
+        style={{ color: cor }}
+        numberOfLines={1}
+      >
+        {titulo}
+      </Text>
+    </TouchableOpacity>
+  );
 }
 
 export function AnuncioPerfilCard({
-  titulo,
-  preco,
-  local,
-  visualizacoes = 0,
-  imagem,
-  pausado,
-  destacado,
+  produto,
   ocupado,
   onPress,
   onEditar,
   onAlternarPausa,
-  onExcluir,
+  onAlternarVenda,
   onDestacar,
+  onExcluir,
 }: AnuncioPerfilCardProps) {
+  const imagem = produto.imagens?.[0];
+  const rotulo = rotuloDeVenda(produto);
+  const situacao = rotulo ?? (produto.pausado ? "Pausado" : "Ativo");
+  const ativo = !produto.vendido && !produto.pausado;
+
   return (
     <View className="bg-white rounded-2xl mb-4 border border-[#F2F5F9] shadow-sm elevation-1 overflow-hidden">
       <TouchableOpacity
@@ -53,41 +76,52 @@ export function AnuncioPerfilCard({
         </View>
         <View className="flex-1 ml-3 justify-between py-1">
           <View className="flex-row justify-between items-start">
-            <View
-              className={`px-1.5 py-0.5 rounded flex-row items-center ${
-                pausado ? "bg-[#F2F5F9]" : "bg-[#EAF3EE]"
-              }`}
-            >
+            <View className="flex-row items-center">
               <View
-                className={`w-1.5 h-1.5 rounded-full mr-1 ${
-                  pausado ? "bg-[#6D7A70]" : "bg-[#00995D]"
-                }`}
-              />
-              <Text
-                className={`text-[9px] font-bold uppercase ${
-                  pausado ? "text-[#6D7A70]" : "text-[#00995D]"
+                className={`px-1.5 py-0.5 rounded flex-row items-center ${
+                  ativo ? "bg-[#EAF3EE]" : "bg-[#F2F5F9]"
                 }`}
               >
-                {pausado ? "Pausado" : "Ativo"}
-              </Text>
+                <View
+                  className={`w-1.5 h-1.5 rounded-full mr-1 ${
+                    ativo ? "bg-[#00995D]" : "bg-[#6D7A70]"
+                  }`}
+                />
+                <Text
+                  className={`text-[9px] font-bold uppercase ${
+                    ativo ? "text-[#00995D]" : "text-[#6D7A70]"
+                  }`}
+                >
+                  {situacao}
+                </Text>
+              </View>
+              {produto.tem_estoque && !produto.vendido && (
+                <Text className="text-[9px] font-bold text-[#0051D5] uppercase ml-2">
+                  Em estoque
+                </Text>
+              )}
             </View>
             <View className="flex-row items-center">
-              <MaterialIcons name="visibility" size={12} color="#A0AAB2" />
-              <Text className="text-[10px] text-[#A0AAB2] ml-1">
-                {visualizacoes}
+              <MaterialIcons name="favorite" size={12} color="#DC2626" />
+              <Text className="text-[10px] text-[#6D7A70] ml-1">
+                {produto.total_favoritos}
               </Text>
             </View>
           </View>
           <Text className="text-sm font-bold text-[#111]" numberOfLines={1}>
-            {titulo}
+            {produto.titulo}
           </Text>
           <View className="flex-row justify-between items-end">
-            <Text className="text-base font-black text-[#00995D]">{preco}</Text>
-            <Text className="text-[10px] text-[#6D7A70]">{local}</Text>
+            <Text className="text-base font-black text-[#00995D]">
+              {formatarPreco(produto.preco)}
+            </Text>
+            <Text className="text-[10px] text-[#6D7A70]">
+              {produto.localizacao}
+            </Text>
           </View>
         </View>
       </TouchableOpacity>
-      {destacado ? (
+      {produto.destacado && !produto.vendido ? (
         <View className="flex-row items-center justify-center bg-[#FEF3C7] py-1.5">
           <MaterialIcons name="star" size={12} color="#F59E0B" />
           <Text className="text-[10px] font-bold text-[#B45309] ml-1">
@@ -96,45 +130,47 @@ export function AnuncioPerfilCard({
         </View>
       ) : null}
       <View className="flex-row border-t border-[#F2F5F9] px-2 py-2">
-        <TouchableOpacity
-          className="flex-1 flex-row items-center justify-center py-1"
-          onPress={onEditar}
-        >
-          <MaterialIcons name="edit" size={14} color="#0051D5" />
-          <Text className="text-xs font-bold text-[#0051D5] ml-1">Editar</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          className="flex-1 flex-row items-center justify-center py-1"
-          onPress={onAlternarPausa}
-          disabled={ocupado}
-        >
-          <MaterialIcons
-            name={pausado ? "play-circle-outline" : "pause-circle-outline"}
-            size={14}
-            color="#6D7A70"
+        <Acao titulo="Editar" icone="edit" cor="#0051D5" onPress={onEditar} />
+        {!produto.vendido && (
+          <Acao
+            titulo={produto.pausado ? "Reativar" : "Pausar"}
+            icone={
+              produto.pausado ? "play-circle-outline" : "pause-circle-outline"
+            }
+            cor="#6D7A70"
+            desativada={ocupado}
+            onPress={onAlternarPausa}
           />
-          <Text className="text-xs font-bold text-[#6D7A70] ml-1">
-            {pausado ? "Reativar" : "Pausar"}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
+        )}
+        <Acao
+          titulo={
+            produto.vendido
+              ? produto.tem_estoque
+                ? "Repor"
+                : "Disponibilizar"
+              : produto.tem_estoque
+                ? "Esgotado"
+                : "Vendido"
+          }
+          icone={produto.vendido ? "replay" : "sell"}
+          cor="#006D43"
+          desativada={ocupado}
+          onPress={onAlternarVenda}
+        />
+        {!produto.vendido && (
+          <Acao
+            titulo="Destacar"
+            icone="rocket-launch"
+            cor="#F59E0B"
+            onPress={onDestacar}
+          />
+        )}
+        <Acao
+          titulo="Excluir"
+          icone="delete-outline"
+          cor="#DC2626"
           onPress={onExcluir}
-          className="flex-1 flex-row items-center justify-center py-1"
-        >
-          <MaterialIcons name="delete-outline" size={16} color="#DC2626" />
-          <Text className="text-[#DC2626] font-bold text-[11px] mt-1">
-            Excluir
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          className="flex-1 flex-row items-center justify-center py-1"
-          onPress={onDestacar}
-        >
-          <MaterialIcons name="rocket-launch" size={14} color="#F59E0B" />
-          <Text className="text-xs font-bold text-[#F59E0B] ml-1">
-            Destacar
-          </Text>
-        </TouchableOpacity>
+        />
       </View>
     </View>
   );

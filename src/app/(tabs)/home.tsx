@@ -12,6 +12,7 @@ import { SeletorCidade } from "../../components/SeletorCidade";
 import { api } from "../../lib/api";
 import { useCidade } from "../../lib/cidade";
 import { Produto } from "../../lib/produtos";
+import { idDoVisitante } from "../../lib/sessao";
 import { Loja } from "../../lib/vendedores";
 
 export default function Home() {
@@ -20,10 +21,13 @@ export default function Home() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [busca, setBusca] = useState("");
-  const [filtro, setFiltro] = useState<"todos" | "destacados">("todos");
+  const [filtro, setFiltro] = useState<"todos" | "destacados" | "alta">(
+    "todos",
+  );
   const cidade = useCidade();
   const [escolhendoCidade, setEscolhendoCidade] = useState(false);
   const verDestacados = filtro === "destacados";
+  const verAlta = filtro === "alta";
   const produtosVisiveis = verDestacados
     ? produtos.filter((produto) => produto.destacado)
     : produtos;
@@ -32,10 +36,15 @@ export default function Home() {
     setCarregando(true);
     setErro("");
     try {
+      const caminho = verAlta ? "/produtos/em-alta" : "/produtos";
       const filtroDeCidade = cidade
-        ? `?cidade=${encodeURIComponent(cidade)}`
+        ? `&cidade=${encodeURIComponent(cidade)}`
         : "";
-      setProdutos(await api<Produto[]>(`/produtos${filtroDeCidade}`));
+      setProdutos(
+        await api<Produto[]>(
+          `${caminho}?usuario_id=${idDoVisitante()}${filtroDeCidade}`,
+        ),
+      );
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Erro ao carregar os produtos.");
     } finally {
@@ -59,7 +68,7 @@ export default function Home() {
   useFocusEffect(
     useCallback(() => {
       carregarTudo();
-    }, [cidade]),
+    }, [cidade, verAlta]),
   );
 
   function pesquisar() {
@@ -91,7 +100,7 @@ export default function Home() {
             icone="grid-view"
             corPrincipal="#006D43"
             corFundo="bg-[#EAF3EE]"
-            ativo={!verDestacados}
+            ativo={filtro === "todos"}
             onPress={() => setFiltro("todos")}
           />
           <FiltroCategoria
@@ -107,9 +116,11 @@ export default function Home() {
             icone="local-fire-department"
             corPrincipal="#DC2626"
             corFundo="bg-[#FEE2E2]"
+            ativo={verAlta}
+            onPress={() => setFiltro("alta")}
           />
         </ScrollView>
-        {!verDestacados && (
+        {filtro === "todos" && (
           <>
             <View className="px-5 mb-8">
               <TouchableOpacity
@@ -183,12 +194,18 @@ export default function Home() {
         <View className="px-5 flex-row justify-between items-end mb-4">
           <View>
             <Text className="text-lg font-bold text-[#111]">
-              {verDestacados ? "Anúncios em Destaque" : "Anúncios Recentes"}
+              {verAlta
+                ? "Em Alta"
+                : verDestacados
+                  ? "Anúncios em Destaque"
+                  : "Anúncios Recentes"}
             </Text>
             <Text className="text-xs text-[#6D7A70]">
-              {verDestacados
-                ? `Destaques ${cidade ? `em ${cidade}` : "de todas as cidades"}`
-                : `Os produtos mais novos ${cidade ? `de ${cidade}` : "de todas as cidades"}`}
+              {verAlta
+                ? `Os 10 mais favoritados ${cidade ? `em ${cidade}` : "de todas as cidades"}`
+                : verDestacados
+                  ? `Destaques ${cidade ? `em ${cidade}` : "de todas as cidades"}`
+                  : `Os produtos mais novos ${cidade ? `de ${cidade}` : "de todas as cidades"}`}
             </Text>
           </View>
           <TouchableOpacity
@@ -207,19 +224,24 @@ export default function Home() {
             carregando={carregando}
             erro={erro}
             onTentarDeNovo={carregarTudo}
+            numerada={verAlta}
             vazioTitulo={
-              verDestacados
-                ? "Nenhum anúncio em destaque"
-                : cidade
-                  ? "Nenhum anúncio nesta cidade"
-                  : undefined
+              verAlta
+                ? "Nenhum produto em alta"
+                : verDestacados
+                  ? "Nenhum anúncio em destaque"
+                  : cidade
+                    ? "Nenhum anúncio nesta cidade"
+                    : undefined
             }
             vazioTexto={
-              verDestacados
-                ? "Destaque um anúncio seu pela aba Perfil."
-                : cidade
-                  ? "Toque na localização para escolher outra cidade."
-                  : undefined
+              verAlta
+                ? "Os produtos favoritados aparecem aqui."
+                : verDestacados
+                  ? "Destaque um anúncio seu pela aba Perfil."
+                  : cidade
+                    ? "Toque na localização para escolher outra cidade."
+                    : undefined
             }
           />
         </View>

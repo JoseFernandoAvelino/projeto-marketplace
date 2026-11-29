@@ -1,7 +1,7 @@
 import { MaterialIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
-import { formatarPreco, Produto, tempoDesde } from "../lib/produtos";
+import { Produto } from "../lib/produtos";
 import { ProdutoCard } from "./ProdutoCard";
 
 interface ListaProdutosProps {
@@ -11,6 +11,7 @@ interface ListaProdutosProps {
   onTentarDeNovo: () => void;
   vazioTitulo?: string;
   vazioTexto?: string;
+  numerada?: boolean;
 }
 
 export function ListaProdutos({
@@ -20,6 +21,7 @@ export function ListaProdutos({
   onTentarDeNovo,
   vazioTitulo = "Nenhum produto encontrado",
   vazioTexto = "Tente pesquisar outro termo ou categoria.",
+  numerada,
 }: ListaProdutosProps) {
   if (carregando) {
     return (
@@ -57,17 +59,11 @@ export function ListaProdutos({
 
   return (
     <View className="flex-row flex-wrap justify-between">
-      {produtos.map((produto) => (
+      {produtos.map((produto, indice) => (
         <ProdutoCard
           key={produto.id}
-          imagem={produto.imagens[0]}
-          tag={produto.condicao}
-          tagCor="bg-[#006D43]"
-          preco={formatarPreco(produto.preco)}
-          titulo={produto.titulo}
-          local={produto.localizacao || "Local não informado"}
-          tempo={tempoDesde(produto.criado_em)}
-          destacado={produto.destacado}
+          produto={produto}
+          posicao={numerada ? indice + 1 : undefined}
           onPress={() =>
             router.push({ pathname: "/produto/[id]", params: { id: String(produto.id) } })
           }

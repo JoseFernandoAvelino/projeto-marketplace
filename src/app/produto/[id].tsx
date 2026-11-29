@@ -20,14 +20,21 @@ import {
 } from "react-native-safe-area-context";
 import { BarraAcaoProduto } from "../../components/BarraAcaoProduto";
 import { Botao } from "../../components/Botao";
+import { BotaoFavorito } from "../../components/BotaoFavorito";
 import { CabecalhoTela } from "../../components/CabecalhoTela";
 import { ModalProposta } from "../../components/ModalProposta";
 import { VendedorCard } from "../../components/VendedorCard";
 import { api, urlDaImagem } from "../../lib/api";
 import { enviarProposta } from "../../lib/chat";
 import { abrirNoMapa } from "../../lib/localizacao";
-import { formatarPreco, Produto, tempoDesde } from "../../lib/produtos";
+import {
+  formatarPreco,
+  Produto,
+  rotuloDeVenda,
+  tempoDesde,
+} from "../../lib/produtos";
 import { usuarioAtual } from "../../lib/sessao";
+import { alternarVenda } from "../../lib/vendas";
 
 export default function DetalhesProduto() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -79,6 +86,13 @@ export default function DetalhesProduto() {
   }
 
   const ehDono = usuarioAtual()?.id === produto.vendedor_id;
+  const rotulo = rotuloDeVenda(produto);
+
+  function mudarVenda() {
+    alternarVenda(produto!, usuarioAtual()!.id, (vendido) =>
+      setProduto({ ...produto!, vendido, pausado: false }),
+    );
+  }
 
   async function irParaConversa(
     buscarConversaId: (usuarioId: number) => Promise<number>,
@@ -170,12 +184,28 @@ export default function DetalhesProduto() {
             </View>
           )}
 
-          <TouchableOpacity className="absolute top-4 right-4 w-10 h-10 bg-white rounded-full items-center justify-center shadow-sm">
-            <MaterialIcons name="favorite-border" size={20} color="#555" />
-          </TouchableOpacity>
+          <View className="absolute top-4 right-4">
+            <BotaoFavorito produto={produto} grande />
+          </View>
         </View>
 
         <View className="bg-white rounded-b-3xl px-5 pt-5 pb-6 shadow-sm elevation-1">
+          {rotulo && (
+            <View className="flex-row items-center bg-[#111] rounded-xl p-3 mb-3">
+              <MaterialIcons name="sell" size={18} color="#FFF" />
+              <Text className="flex-1 text-xs font-black text-white uppercase ml-2">
+                Produto {rotulo}
+              </Text>
+            </View>
+          )}
+          {produto.tem_estoque && !produto.vendido && (
+            <View className="flex-row items-center self-start bg-[#EAF3EE] px-2 py-1 rounded-md mb-3">
+              <MaterialIcons name="inventory-2" size={14} color="#006D43" />
+              <Text className="text-[11px] font-bold text-[#006D43] ml-1">
+                Em estoque
+              </Text>
+            </View>
+          )}
           {produto.pausado && (
             <View className="flex-row items-center bg-[#F2F5F9] rounded-xl p-3 mb-3">
               <MaterialIcons
@@ -302,17 +332,42 @@ export default function DetalhesProduto() {
           className="absolute bottom-0 w-full bg-white border-t border-[#F2F5F9] px-5 pt-3"
           style={{ paddingBottom: Math.max(insets.bottom, 16) }}
         >
-          <Botao
-            titulo="Editar anúncio"
-            icone="edit"
-            onPress={() =>
-              router.push({
-                pathname: "/editar/[id]",
-                params: { id: String(produto.id) },
-              })
-            }
-            style={{ marginTop: 0 }}
-          />
+          <View className="flex-row">
+            <Botao
+              titulo="Editar"
+              icone="edit"
+              onPress={() =>
+                router.push({
+                  pathname: "/editar/[id]",
+                  params: { id: String(produto.id) },
+                })
+              }
+              style={{ marginTop: 0, marginRight: 12, flex: 1 }}
+            />
+            <Botao
+              titulo={
+                produto.vendido
+                  ? produto.tem_estoque
+                    ? "Repor estoque"
+                    : "Disponibilizar"
+                  : produto.tem_estoque
+                    ? "Esgotado"
+                    : "Vendido"
+              }
+              icone={produto.vendido ? "replay" : "sell"}
+              onPress={mudarVenda}
+              style={{ marginTop: 0, flex: 1 }}
+            />
+          </View>
+        </View>
+      ) : produto.vendido ? (
+        <View
+          className="absolute bottom-0 w-full bg-white border-t border-[#F2F5F9] px-5 pt-4 items-center"
+          style={{ paddingBottom: Math.max(insets.bottom, 16) }}
+        >
+          <Text className="text-sm font-bold text-[#6D7A70]">
+            Este produto não está disponível no momento.
+          </Text>
         </View>
       ) : (
         <BarraAcaoProduto

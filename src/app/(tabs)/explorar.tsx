@@ -7,34 +7,47 @@ import { CabecalhoAba } from "../../components/CabecalhoAba";
 import { CategoriaQuadrado } from "../../components/CategoriaQuadrado";
 import { FiltroChip } from "../../components/FiltroChip";
 import { ListaProdutos } from "../../components/ListaProdutos";
+import { ModalCondicao } from "../../components/ModalCondicao";
+import { ModalPreco } from "../../components/ModalPreco";
 import { SeletorCidade } from "../../components/SeletorCidade";
 import { api } from "../../lib/api";
-import { useCidade } from "../../lib/cidade";
+import { escolherCidade, useCidade } from "../../lib/cidade";
+import {
+  adicionarFiltros,
+  Filtros,
+  rotuloDaCondicao,
+  rotuloDoPreco,
+  SEM_FILTROS,
+  temFiltro,
+} from "../../lib/filtros";
 import { CATEGORIAS, Produto } from "../../lib/produtos";
+import { idDoVisitante } from "../../lib/sessao";
 
 export default function Explorar() {
   const cidade = useCidade();
-  const [escolhendoCidade, setEscolhendoCidade] = useState(false);
-  const [precoAtivo, setPrecoAtivo] = useState(false);
-  const [condicaoAtiva, setCondicaoAtiva] = useState(false);
-  const [entregaAtiva, setEntregaAtiva] = useState(false);
-  const [trocaAtiva, setTrocaAtiva] = useState(false);
+  const [janela, setJanela] = useState<"cidade" | "preco" | "condicao" | null>(
+    null,
+  );
+  const [filtros, setFiltros] = useState<Filtros>(SEM_FILTROS);
   const params = useLocalSearchParams<{ busca?: string }>();
   const [busca, setBusca] = useState(params.busca ?? "");
   const [categoria, setCategoria] = useState("");
   const [produtos, setProdutos] = useState<Produto[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
+  const filtrando = temFiltro(filtros) || cidade !== "" || categoria !== "";
 
-  async function buscarProdutos(termo: string, cat: string) {
+  async function buscarProdutos() {
     setCarregando(true);
     setErro("");
     try {
-      const filtros = new URLSearchParams();
-      if (termo.trim()) filtros.append("busca", termo.trim());
-      if (cat) filtros.append("categoria", cat);
-      if (cidade) filtros.append("cidade", cidade);
-      setProdutos(await api<Produto[]>(`/produtos?${filtros.toString()}`));
+      const consulta = new URLSearchParams();
+      consulta.append("usuario_id", String(idDoVisitante()));
+      if (busca.trim()) consulta.append("busca", busca.trim());
+      if (categoria) consulta.append("categoria", categoria);
+      if (cidade) consulta.append("cidade", cidade);
+      adicionarFiltros(consulta, filtros);
+      setProdutos(await api<Produto[]>(`/produtos?${consulta.toString()}`));
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Erro ao buscar os produtos.");
     } finally {
@@ -48,10 +61,20 @@ export default function Explorar() {
 
   useFocusEffect(
     useCallback(() => {
-      const espera = setTimeout(() => buscarProdutos(busca, categoria), 400);
+      const espera = setTimeout(buscarProdutos, 400);
       return () => clearTimeout(espera);
-    }, [busca, categoria, cidade]),
+    }, [busca, categoria, cidade, filtros]),
   );
+
+  function mudarFiltros(mudanca: Partial<Filtros>) {
+    setFiltros((atuais) => ({ ...atuais, ...mudanca }));
+  }
+
+  function limparTudo() {
+    setFiltros(SEM_FILTROS);
+    setCategoria("");
+    escolherCidade("");
+  }
 
   return (
     <SafeAreaView className="flex-1 bg-[#F7F8FC]" edges={["top"]}>
@@ -71,35 +94,46 @@ export default function Explorar() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ paddingHorizontal: 20 }}
           >
+            {filtrando && (
+              <FiltroChip
+                titulo="Limpar"
+                icone="close"
+                onPress={limparTudo}
+              />
+            )}
             <FiltroChip
               titulo={cidade || "Localização"}
               icone="location-on"
               ativo={cidade !== ""}
-              onPress={() => setEscolhendoCidade(true)}
+              onPress={() => setJanela("cidade")}
             />
             <FiltroChip
-              titulo="Preço"
+              titulo={rotuloDoPreco(filtros)}
               icone="local-offer"
-              ativo={precoAtivo}
-              onPress={() => setPrecoAtivo(!precoAtivo)}
+              ativo={
+                filtros.precoMinimo !== null || filtros.precoMaximo !== null
+              }
+              onPress={() => setJanela("preco")}
             />
             <FiltroChip
-              titulo="Condição"
+              titulo={rotuloDaCondicao(filtros)}
               icone="star-border"
-              ativo={condicaoAtiva}
-              onPress={() => setCondicaoAtiva(!condicaoAtiva)}
+              ativo={filtros.condicoes.length > 0}
+              onPress={() => setJanela("condicao")}
             />
             <FiltroChip
               titulo="Entrega"
               icone="local-shipping"
-              ativo={entregaAtiva}
-              onPress={() => setEntregaAtiva(!entregaAtiva)}
+              ativo={filtros.fazEntrega}
+              onPress={() => mudarFiltros({ fazEntrega: !filtros.fazEntrega })}
             />
             <FiltroChip
               titulo="Aceita Troca"
               icone="swap-horiz"
-              ativo={trocaAtiva}
-              onPress={() => setTrocaAtiva(!trocaAtiva)}
+              ativo={filtros.aceitaTroca}
+              onPress={() =>
+                mudarFiltros({ aceitaTroca: !filtros.aceitaTroca })
+              }
             />
           </ScrollView>
         </View>
@@ -121,22 +155,47 @@ export default function Explorar() {
         </View>
         <View className="px-5 mt-2">
           <Text className="text-sm font-black text-[#111] mb-4 uppercase tracking-wider">
-            {busca.trim() || categoria || cidade
-              ? "Resultados"
+            {busca.trim() || filtrando
+              ? carregando
+                ? "Resultados"
+                : `Resultados (${produtos.length})`
               : "Todos os produtos"}
           </Text>
           <ListaProdutos
             produtos={produtos}
             carregando={carregando}
             erro={erro}
-            onTentarDeNovo={() => buscarProdutos(busca, categoria)}
+            onTentarDeNovo={buscarProdutos}
+            vazioTexto={
+              filtrando
+                ? "Tente remover algum filtro ou pesquisar outro termo."
+                : undefined
+            }
           />
         </View>
       </ScrollView>
       <SeletorCidade
-        visivel={escolhendoCidade}
-        onFechar={() => setEscolhendoCidade(false)}
+        visivel={janela === "cidade"}
+        onFechar={() => setJanela(null)}
       />
+      {janela === "preco" && (
+        <ModalPreco
+          minimo={filtros.precoMinimo}
+          maximo={filtros.precoMaximo}
+          onAplicar={(precoMinimo, precoMaximo) => {
+            mudarFiltros({ precoMinimo, precoMaximo });
+            setJanela(null);
+          }}
+          onFechar={() => setJanela(null)}
+        />
+      )}
+      {janela === "condicao" && (
+        <ModalCondicao
+          selecionadas={filtros.condicoes}
+          onMudar={(condicoes) => mudarFiltros({ condicoes })}
+          onFechar={() => setJanela(null)}
+        />
+      )}
     </SafeAreaView>
   );
 }

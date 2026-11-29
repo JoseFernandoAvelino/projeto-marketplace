@@ -14,6 +14,7 @@ import { CabecalhoAuth } from "../components/CabecalhoAuth";
 import { Input } from "../components/Input";
 import { SeletorTipoConta, TipoConta } from "../components/SeletorTipoConta";
 import { api } from "../lib/api";
+import { mascaraCnpj, mascaraCpf, mascaraTelefone } from "../lib/mascaras";
 
 export default function Cadastro() {
   const [tipo, setTipo] = useState<TipoConta>("cliente");
@@ -114,9 +115,8 @@ export default function Cadastro() {
                 icone="business"
                 placeholder="00.000.000/0000-00"
                 value={cnpj}
-                onChangeText={setCnpj}
-                autoCapitalize="characters"
-                autoCorrect={false}
+                onChangeText={(texto) => setCnpj(mascaraCnpj(texto))}
+                keyboardType="numeric"
                 maxLength={18}
               />
             ) : (
@@ -125,7 +125,7 @@ export default function Cadastro() {
                 icone="badge"
                 placeholder="000.000.000-00"
                 value={cpf}
-                onChangeText={setCpf}
+                onChangeText={(texto) => setCpf(mascaraCpf(texto))}
                 keyboardType="numeric"
                 maxLength={14}
               />
@@ -137,11 +137,11 @@ export default function Cadastro() {
                 </Text>
                 <Input
                   icone="phone"
-                  placeholder="(81) 99999-9999"
+                  placeholder="8798800-8800"
                   value={telefone}
-                  onChangeText={setTelefone}
+                  onChangeText={(texto) => setTelefone(mascaraTelefone(texto))}
                   keyboardType="phone-pad"
-                  maxLength={15}
+                  maxLength={12}
                 />
               </>
             )}

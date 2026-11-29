@@ -20,9 +20,10 @@ class NovoProduto(BaseModel):
     cidade: str = Field("", max_length=55)
     estado: str = Field("", max_length=2)
     imagens: list[str] = []
+    tem_estoque: bool = False
 
 
-class AcaoDoDono(BaseModel):
+class AcaoDoUsuario(BaseModel):
     usuario_id: int
 
 
@@ -40,3 +41,4 @@ class EdicaoProduto(BaseModel):
     cidade: str | None = Field(None, max_length=55)
     estado: str | None = Field(None, max_length=2)
     imagens: list[str] | None = None
+    tem_estoque: bool | None = None

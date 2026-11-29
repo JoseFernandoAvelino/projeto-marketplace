@@ -31,7 +31,7 @@ import {
   Mensagem,
   rotuloDoDia,
 } from "../../lib/chat";
-import { formatarPreco } from "../../lib/produtos";
+import { formatarPreco, rotuloDeVenda } from "../../lib/produtos";
 import { usuarioAtual } from "../../lib/sessao";
 
 const SUGESTOES_DO_COMPRADOR = [
@@ -92,7 +92,13 @@ export default function ChatDetalhe() {
   const podePropor =
     ehComprador &&
     conversa.produto_aceita_proposta &&
-    !conversa.produto_pausado;
+    !conversa.produto_pausado &&
+    !conversa.produto_vendido;
+  const avisoDoProduto =
+    rotuloDeVenda({
+      vendido: conversa.produto_vendido,
+      tem_estoque: conversa.produto_tem_estoque,
+    }) ?? (conversa.produto_pausado ? "Anúncio pausado" : null);
   const maisRecentesPrimeiro = [...mensagens].reverse();
 
   async function executar(acao: () => Promise<unknown>) {
@@ -256,7 +262,7 @@ export default function ChatDetalhe() {
           titulo={conversa.produto_titulo}
           preco={formatarPreco(conversa.produto_preco)}
           imagem={conversa.produto_imagem}
-          pausado={conversa.produto_pausado}
+          aviso={avisoDoProduto}
           onPress={() => {
             if (conversa.produto_pausado && ehComprador) {
               return Alert.alert(

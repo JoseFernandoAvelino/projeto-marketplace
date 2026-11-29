@@ -11,6 +11,7 @@ export default function RootLayout() {
       <Stack.Screen name="destacar/[id]" />
       <Stack.Screen name="mensagem/[id]" />
       <Stack.Screen name="lojas" />
+      <Stack.Screen name="favoritos" />
       <Stack.Screen name="vendedor/[id]" />
     </Stack>
   );

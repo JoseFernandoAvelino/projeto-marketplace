@@ -20,6 +20,18 @@ export interface Produto {
   criado_em: string;
   pausado: boolean;
   destacado: boolean;
+  tem_estoque: boolean;
+  vendido: boolean;
+  total_favoritos: number;
+  favoritado: boolean;
+}
+
+export function rotuloDeVenda(produto: {
+  vendido: boolean;
+  tem_estoque: boolean;
+}) {
+  if (!produto.vendido) return null;
+  return produto.tem_estoque ? "Esgotado" : "Vendido";
 }
 
 export const CATEGORIAS: {

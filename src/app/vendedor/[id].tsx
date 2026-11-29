@@ -15,7 +15,9 @@ import { CabecalhoTela } from "../../components/CabecalhoTela";
 import { ListaProdutos } from "../../components/ListaProdutos";
 import { api } from "../../lib/api";
 import { Produto } from "../../lib/produtos";
-import { formatarTelefone, mesDeCadastro, Vendedor } from "../../lib/vendedores";
+import { idDoVisitante } from "../../lib/sessao";
+import { mascaraTelefone } from "../../lib/mascaras";
+import { mesDeCadastro, Vendedor } from "../../lib/vendedores";
 
 export default function PerfilVendedor() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -30,7 +32,9 @@ export default function PerfilVendedor() {
     try {
       const [dados, anuncios] = await Promise.all([
         api<Vendedor>(`/usuarios/${id}`),
-        api<Produto[]>(`/produtos?vendedor_id=${id}`),
+        api<Produto[]>(
+          `/produtos?vendedor_id=${id}&incluir_vendidos=true&usuario_id=${idDoVisitante()}`,
+        ),
       ]);
       setVendedor(dados);
       setProdutos(anuncios);
@@ -48,6 +52,8 @@ export default function PerfilVendedor() {
   );
 
   const ehLoja = vendedor?.tipo === "loja";
+  const disponiveis = produtos.filter((produto) => !produto.vendido);
+  const vendidos = produtos.filter((produto) => produto.vendido);
 
   function ligar(telefone: string) {
     Linking.openURL(`tel:${telefone}`).catch(() =>
@@ -113,23 +119,36 @@ export default function PerfilVendedor() {
               >
                 <MaterialIcons name="phone" size={16} color="#FFF" />
                 <Text className="text-white text-sm font-bold ml-2">
-                  {formatarTelefone(vendedor.telefone)}
+                  {mascaraTelefone(vendedor.telefone)}
                 </Text>
               </TouchableOpacity>
             ) : null}
           </View>
           <View className="px-5 mt-6">
             <Text className="text-lg font-bold text-[#111] mb-4">
-              Produtos disponíveis ({produtos.length})
+              Produtos disponíveis ({disponiveis.length})
             </Text>
             <ListaProdutos
-              produtos={produtos}
+              produtos={disponiveis}
               carregando={carregando}
               erro={erro}
               onTentarDeNovo={carregar}
               vazioTitulo="Nenhum produto disponível"
-              vazioTexto="Este vendedor ainda não publicou anúncios."
+              vazioTexto="Este vendedor não tem anúncios disponíveis agora."
             />
+            {!carregando && !erro && vendidos.length > 0 && (
+              <View className="mt-4">
+                <Text className="text-lg font-bold text-[#111] mb-4">
+                  Vendidos e esgotados ({vendidos.length})
+                </Text>
+                <ListaProdutos
+                  produtos={vendidos}
+                  carregando={false}
+                  erro=""
+                  onTentarDeNovo={carregar}
+                />
+              </View>
+            )}
           </View>
         </ScrollView>
       )}

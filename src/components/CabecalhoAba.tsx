@@ -25,6 +25,12 @@ export function CabecalhoAba({ titulo }: CabecalhoAbaProps) {
       </View>
       <View className="flex-row items-center pl-4">
         <TouchableOpacity
+          className="w-9 h-9 rounded-full bg-[#E8EEF5] items-center justify-center mr-2"
+          onPress={() => router.push("/favoritos")}
+        >
+          <MaterialIcons name="favorite" size={22} color="#006D43" />
+        </TouchableOpacity>
+        <TouchableOpacity
           className="w-9 h-9 rounded-full bg-[#E8EEF5] items-center justify-center overflow-hidden"
           onPress={() => router.navigate("/perfil")}
         >

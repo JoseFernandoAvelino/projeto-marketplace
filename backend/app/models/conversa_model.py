@@ -6,6 +6,8 @@ SELECT_CONVERSA = """
            produtos.preco AS produto_preco,
            produtos.imagens[1] AS produto_imagem,
            produtos.pausado AS produto_pausado,
+           produtos.vendido AS produto_vendido,
+           produtos.tem_estoque AS produto_tem_estoque,
            produtos.aceita_proposta AS produto_aceita_proposta,
            comprador.nome AS comprador_nome,
            vendedor.nome AS vendedor_nome,

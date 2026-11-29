@@ -17,8 +17,10 @@ def buscar_pendente(conversa_id):
 
 def buscar_com_vendedor(proposta_id):
     return executar_um(
-        """SELECT propostas.*, conversas.vendedor_id
-           FROM propostas JOIN conversas ON conversas.id = propostas.conversa_id
+        """SELECT propostas.*, conversas.vendedor_id, produtos.vendido, produtos.tem_estoque
+           FROM propostas
+           JOIN conversas ON conversas.id = propostas.conversa_id
+           JOIN produtos ON produtos.id = conversas.produto_id
            WHERE propostas.id = %s""",
         (proposta_id,),
     )

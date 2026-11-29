@@ -15,19 +15,35 @@ import { Botao } from "../../components/Botao";
 import { ConfiguracaoItem } from "../../components/ConfiguracaoItem";
 import { EstatisticaPerfil } from "../../components/EstatisticaPerfil";
 import { api } from "../../lib/api";
-import { formatarPreco, Produto } from "../../lib/produtos";
+import { Produto } from "../../lib/produtos";
 import { sair, usuarioAtual } from "../../lib/sessao";
+import { alternarVenda } from "../../lib/vendas";
+
+type Aba = "ativos" | "vendidos" | "pausados";
+
+const ABAS: { id: Aba; titulo: string; vazio: string }[] = [
+  { id: "ativos", titulo: "Ativos", vazio: "Nenhum anúncio ativo no momento." },
+  {
+    id: "vendidos",
+    titulo: "Vendidos",
+    vazio: "Nenhum anúncio vendido ou esgotado.",
+  },
+  { id: "pausados", titulo: "Pausados", vazio: "Nenhum anúncio pausado." },
+];
 
 export default function Perfil() {
   const usuario = usuarioAtual();
   const ehLoja = usuario?.tipo === "loja";
   const [anuncios, setAnuncios] = useState<Produto[]>([]);
   const [carregando, setCarregando] = useState(true);
-  const [aba, setAba] = useState<"ativos" | "pausados">("ativos");
+  const [aba, setAba] = useState<Aba>("ativos");
   const [alterandoId, setAlterandoId] = useState<number | null>(null);
-  const ativos = anuncios.filter((anuncio) => !anuncio.pausado);
-  const pausados = anuncios.filter((anuncio) => anuncio.pausado);
-  const anunciosDaAba = aba === "ativos" ? ativos : pausados;
+  const porAba: Record<Aba, Produto[]> = {
+    ativos: anuncios.filter((a) => !a.pausado && !a.vendido),
+    vendidos: anuncios.filter((a) => a.vendido),
+    pausados: anuncios.filter((a) => a.pausado && !a.vendido),
+  };
+  const anunciosDaAba = porAba[aba];
 
   useFocusEffect(
     useCallback(() => {
@@ -81,6 +97,17 @@ export default function Perfil() {
         { text: "Cancelar", style: "cancel" },
         { text: "Pausar", onPress: () => alternarPausa(anuncio) },
       ],
+    );
+  }
+
+  function mudarVenda(anuncio: Produto) {
+    if (!usuario) return;
+    alternarVenda(anuncio, usuario.id, (vendido) =>
+      setAnuncios((prev) =>
+        prev.map((p) =>
+          p.id === anuncio.id ? { ...p, vendido, pausado: false } : p,
+        ),
+      ),
     );
   }
 
@@ -149,6 +176,12 @@ export default function Perfil() {
           </View>
         </View>
         <View className="flex-row items-center pl-4">
+          <TouchableOpacity
+            className="w-9 h-9 rounded-full bg-[#E8EEF5] items-center justify-center mr-2"
+            onPress={() => router.push("/favoritos")}
+          >
+            <MaterialIcons name="favorite" size={22} color="#006D43" />
+          </TouchableOpacity>
           <View className="w-9 h-9 rounded-full bg-[#E8EEF5] items-center justify-center overflow-hidden">
             <MaterialIcons name="settings" size={24} color="#006D43" />
           </View>
@@ -193,7 +226,11 @@ export default function Perfil() {
           </View>
         </View>
         <View className="bg-white mx-5 mt-6 rounded-2xl flex-row items-center py-2 shadow-sm elevation-1 border border-[#F2F5F9]">
-          <EstatisticaPerfil valor="12" label="Vendas" icone="shopping-bag" />
+          <EstatisticaPerfil
+            valor={String(porAba.vendidos.length)}
+            label="Vendidos"
+            icone="shopping-bag"
+          />
           <View className="w-[1px] h-10 bg-[#F2F5F9]" />
           <EstatisticaPerfil
             valor="4.9"
@@ -237,39 +274,25 @@ export default function Perfil() {
             </TouchableOpacity>
           </View>
           <View className="flex-row bg-[#F2F5F9] rounded-full p-1 mb-4">
-            <TouchableOpacity
-              className={`flex-1 py-2 rounded-full items-center ${
-                aba === "ativos" ? "bg-white" : "bg-transparent"
-              }`}
-              onPress={() => setAba("ativos")}
-            >
-              <Text
-                className={`text-[11px] ${
-                  aba === "ativos" ? "font-bold text-[#111]" : "text-[#6D7A70]"
+            {ABAS.map((opcao) => (
+              <TouchableOpacity
+                key={opcao.id}
+                className={`flex-1 py-2 rounded-full items-center ${
+                  aba === opcao.id ? "bg-white" : "bg-transparent"
                 }`}
+                onPress={() => setAba(opcao.id)}
               >
-                Ativos ({ativos.length})
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity className="flex-1 py-2 rounded-full items-center">
-              <Text className="text-[11px] text-[#6D7A70]">Vendidos (0)</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              className={`flex-1 py-2 rounded-full items-center ${
-                aba === "pausados" ? "bg-white" : "bg-transparent"
-              }`}
-              onPress={() => setAba("pausados")}
-            >
-              <Text
-                className={`text-[11px] ${
-                  aba === "pausados"
-                    ? "font-bold text-[#111]"
-                    : "text-[#6D7A70]"
-                }`}
-              >
-                Pausados ({pausados.length})
-              </Text>
-            </TouchableOpacity>
+                <Text
+                  className={`text-[11px] ${
+                    aba === opcao.id
+                      ? "font-bold text-[#111]"
+                      : "text-[#6D7A70]"
+                  }`}
+                >
+                  {opcao.titulo} ({porAba[opcao.id].length})
+                </Text>
+              </TouchableOpacity>
+            ))}
           </View>
           {carregando && usuario ? (
             <ActivityIndicator color="#006D43" style={{ marginVertical: 24 }} />
@@ -277,21 +300,15 @@ export default function Perfil() {
             <Text className="text-xs text-[#6D7A70] text-center my-6">
               {anuncios.length === 0
                 ? "Você ainda não tem anúncios publicados."
-                : aba === "ativos"
-                  ? "Nenhum anúncio ativo no momento."
-                  : "Nenhum anúncio pausado."}
+                : ABAS.find((opcao) => opcao.id === aba)?.vazio}
             </Text>
           ) : (
             anunciosDaAba.map((anuncio) => (
               <AnuncioPerfilCard
                 key={anuncio.id}
-                titulo={anuncio.titulo}
-                preco={formatarPreco(anuncio.preco)}
-                local={anuncio.localizacao}
-                imagem={anuncio.imagens?.[0]}
-                pausado={anuncio.pausado}
-                destacado={anuncio.destacado}
+                produto={anuncio}
                 ocupado={alterandoId === anuncio.id}
+                onAlternarVenda={() => mudarVenda(anuncio)}
                 onAlternarPausa={() =>
                   anuncio.pausado
                     ? alternarPausa(anuncio)

@@ -6,7 +6,7 @@ interface ProdutoChatCardProps {
   titulo: string;
   preco: string;
   imagem?: string | null;
-  pausado: boolean;
+  aviso?: string | null;
   onPress: () => void;
 }
 
@@ -14,7 +14,7 @@ export function ProdutoChatCard({
   titulo,
   preco,
   imagem,
-  pausado,
+  aviso,
   onPress,
 }: ProdutoChatCardProps) {
   return (
@@ -41,11 +41,11 @@ export function ProdutoChatCard({
         <Text className="text-base font-black text-[#00995D] mt-0.5">
           {preco}
         </Text>
-        {pausado && (
+        {aviso ? (
           <Text className="text-[10px] font-bold text-[#6D7A70] mt-0.5">
-            Anúncio pausado
+            {aviso}
           </Text>
-        )}
+        ) : null}
       </View>
       <MaterialIcons name="chevron-right" size={24} color="#A0AAB2" />
     </TouchableOpacity>

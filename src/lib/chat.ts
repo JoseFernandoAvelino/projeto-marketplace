@@ -11,6 +11,8 @@ export interface Conversa {
   produto_preco: number;
   produto_imagem: string | null;
   produto_pausado: boolean;
+  produto_vendido: boolean;
+  produto_tem_estoque: boolean;
   produto_aceita_proposta: boolean;
   outro_id: number;
   outro_nome: string;

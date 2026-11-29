@@ -16,6 +16,8 @@ Este app funciona como uma vitrine digital completa e conectada a um banco de da
 - **Localização por GPS**, que identifica cidade e estado, filtra os anúncios por cidade e abre o local no Google Maps ou no Waze.
 - **Pausar e reativar anúncios**, que ficam ocultos para os outros usuários enquanto pausados.
 - **Destacar anúncios** na página inicial, com pagamento simulado.
+- **Favoritos**, com tela própria e a aba **Em Alta** com os 10 produtos mais favoritados.
+- **Estoque e vendas**: o vendedor marca o anúncio como vendido ou, se tiver estoque, como esgotado.
 - **Vitrine de produtos** (abas _Início_ / _Explorar_), listando os itens mais recentes da comunidade com preços e condições.
 - **Anunciar, Editar e Excluir produtos**, permitindo que o usuário tire fotos na hora ou escolha da galeria.
 - **Carrossel de Imagens**, com navegação fluida em anúncios com múltiplas fotos.

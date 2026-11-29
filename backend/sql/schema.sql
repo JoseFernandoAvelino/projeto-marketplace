@@ -1,4 +1,4 @@
-DROP TABLE IF EXISTS leituras, mensagens, propostas, conversas, destaques, produtos, lojas, usuarios CASCADE;
+DROP TABLE IF EXISTS favoritos, leituras, mensagens, propostas, conversas, destaques, produtos, lojas, usuarios CASCADE;
 
 CREATE TABLE usuarios (
   id         SERIAL PRIMARY KEY,
@@ -31,7 +31,16 @@ CREATE TABLE produtos (
   estado           VARCHAR(2)    NOT NULL DEFAULT '',
   imagens          TEXT[]        NOT NULL DEFAULT '{}',
   pausado          BOOLEAN       NOT NULL DEFAULT FALSE,
+  tem_estoque      BOOLEAN       NOT NULL DEFAULT FALSE,
+  vendido          BOOLEAN       NOT NULL DEFAULT FALSE,
   criado_em        TIMESTAMP     NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE favoritos (
+  usuario_id  INTEGER   NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  produto_id  INTEGER   NOT NULL REFERENCES produtos(id) ON DELETE CASCADE,
+  criado_em   TIMESTAMP NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (usuario_id, produto_id)
 );
 
 CREATE TABLE destaques (
@@ -85,3 +94,4 @@ ALTER TABLE conversas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE propostas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE mensagens ENABLE ROW LEVEL SECURITY;
 ALTER TABLE leituras  ENABLE ROW LEVEL SECURITY;
+ALTER TABLE favoritos ENABLE ROW LEVEL SECURITY;

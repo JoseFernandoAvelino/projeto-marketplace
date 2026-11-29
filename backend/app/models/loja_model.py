@@ -26,7 +26,8 @@ def listar():
                   COUNT(produtos.id) AS total_produtos
            FROM lojas
            JOIN usuarios ON usuarios.id = lojas.usuario_id
-           LEFT JOIN produtos ON produtos.vendedor_id = usuarios.id AND NOT produtos.pausado
+           LEFT JOIN produtos ON produtos.vendedor_id = usuarios.id
+                             AND NOT produtos.pausado AND NOT produtos.vendido
            GROUP BY usuarios.id, lojas.usuario_id
            ORDER BY usuarios.id DESC"""
     )

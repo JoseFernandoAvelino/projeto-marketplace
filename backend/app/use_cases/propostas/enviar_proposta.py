@@ -1,13 +1,14 @@
 from app.exceptions import DadosInvalidos
 from app.models import mensagem_model, produto_model, proposta_model
 from app.use_cases.conversas import iniciar_conversa
+from app.use_cases.produtos import situacao
 from app.use_cases.propostas.formatacao import em_reais
 
 
 def executar(usuario_id, produto_id, valor):
-    produto = produto_model.buscar_aceita_proposta(produto_id)
-    if produto and produto["pausado"]:
-        raise DadosInvalidos("Este anúncio está pausado.")
+    produto = produto_model.buscar_situacao(produto_id)
+    if produto:
+        situacao.exigir_a_venda(produto)
     if produto and not produto["aceita_proposta"]:
         raise DadosInvalidos("Este anúncio não aceita propostas.")
 

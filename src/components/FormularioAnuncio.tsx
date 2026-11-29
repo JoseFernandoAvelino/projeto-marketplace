@@ -48,6 +48,7 @@ export function FormularioAnuncio({ produtoId }: FormularioAnuncioProps) {
   const [aceitaProposta, setAceitaProposta] = useState(true);
   const [fazEntrega, setFazEntrega] = useState(false);
   const [aceitaTroca, setAceitaTroca] = useState(false);
+  const [temEstoque, setTemEstoque] = useState(false);
   const [carregandoProduto, setCarregandoProduto] = useState(ehEdicao);
   const [salvando, setSalvando] = useState(false);
 
@@ -68,6 +69,7 @@ export function FormularioAnuncio({ produtoId }: FormularioAnuncioProps) {
         setAceitaProposta(p.aceita_proposta);
         setFazEntrega(p.faz_entrega);
         setAceitaTroca(p.aceita_troca);
+        setTemEstoque(p.tem_estoque);
       })
       .catch((e) =>
         Alert.alert(
@@ -90,6 +92,7 @@ export function FormularioAnuncio({ produtoId }: FormularioAnuncioProps) {
     setAceitaProposta(true);
     setFazEntrega(false);
     setAceitaTroca(false);
+    setTemEstoque(false);
   }
 
   const adicionarFoto = () => {
@@ -222,6 +225,7 @@ export function FormularioAnuncio({ produtoId }: FormularioAnuncioProps) {
         aceita_proposta: aceitaProposta,
         faz_entrega: fazEntrega,
         aceita_troca: aceitaTroca,
+        tem_estoque: temEstoque,
       };
 
       if (ehEdicao) {
@@ -411,6 +415,14 @@ export function FormularioAnuncio({ produtoId }: FormularioAnuncioProps) {
                 onToggle={() => setAceitaTroca(!aceitaTroca)}
                 titulo="Aceito trocas"
                 subtitulo="Estou aberto a negociar por outros itens"
+              />
+            </View>
+            <View className="mb-2">
+              <ToggleSwitch
+                ativo={temEstoque}
+                onToggle={() => setTemEstoque(!temEstoque)}
+                titulo="Produto com estoque"
+                subtitulo="Tenho mais de uma unidade para vender"
               />
             </View>
           </View>

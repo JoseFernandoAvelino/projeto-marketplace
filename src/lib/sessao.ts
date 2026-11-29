@@ -19,3 +19,7 @@ export function sair() {
 export function usuarioAtual() {
   return usuarioLogado;
 }
+
+export function idDoVisitante() {
+  return usuarioLogado?.id ?? 0;
+}
