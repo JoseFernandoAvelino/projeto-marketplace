@@ -17,7 +17,10 @@ export interface Conversa {
   outro_id: number;
   outro_nome: string;
   outro_eh_loja: boolean;
+  outro_foto: string;
+  outro_verificado: boolean;
   outro_telefone: string | null;
+  outro_whatsapp: boolean;
   ultima_mensagem: string | null;
   ultima_mensagem_tipo: Mensagem["tipo"] | null;
   ultima_mensagem_em: string | null;

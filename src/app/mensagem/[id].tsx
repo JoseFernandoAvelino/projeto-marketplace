@@ -1,4 +1,4 @@
-import { MaterialIcons } from "@expo/vector-icons";
+import { FontAwesome, MaterialIcons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
@@ -8,17 +8,18 @@ import {
   FlatList,
   Image,
   KeyboardAvoidingView,
-  Linking,
   Modal,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Avatar } from "../../components/Avatar";
 import { BarraDigitacaoChat } from "../../components/BarraDigitacaoChat";
 import { CabecalhoTela } from "../../components/CabecalhoTela";
 import { MensagemBalao } from "../../components/MensagemBalao";
 import { ModalProposta } from "../../components/ModalProposta";
+import { OpcoesDeContato } from "../../components/OpcoesDeContato";
 import { ProdutoChatCard } from "../../components/ProdutoChatCard";
 import { PropostaBalao } from "../../components/PropostaBalao";
 import { api, urlDaImagem } from "../../lib/api";
@@ -31,6 +32,7 @@ import {
   Mensagem,
   rotuloDoDia,
 } from "../../lib/chat";
+import { ligar } from "../../lib/contato";
 import { formatarPreco, rotuloDeVenda } from "../../lib/produtos";
 import { usuarioAtual } from "../../lib/sessao";
 
@@ -55,6 +57,7 @@ export default function ChatDetalhe() {
   const [ocupado, setOcupado] = useState(false);
   const [propostaAberta, setPropostaAberta] = useState(false);
   const [imagemAberta, setImagemAberta] = useState<string | null>(null);
+  const [contatoAberto, setContatoAberto] = useState(false);
 
   const atualizar = useCallback(async () => {
     if (!usuario) return setErro("Faça login para ver a conversa.");
@@ -200,12 +203,6 @@ export default function ChatDetalhe() {
     );
   }
 
-  function ligar(telefone: string) {
-    Linking.openURL(`tel:${telefone}`).catch(() =>
-      Alert.alert("Erro", "Não foi possível abrir o telefone."),
-    );
-  }
-
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <SafeAreaView className="flex-1 bg-[#F7F8FC]" edges={["top"]}>
@@ -220,13 +217,11 @@ export default function ChatDetalhe() {
               })
             }
           >
-            <View className="w-10 h-10 rounded-full bg-[#E8EEF5] items-center justify-center">
-              <MaterialIcons
-                name={conversa.outro_eh_loja ? "storefront" : "person"}
-                size={24}
-                color={conversa.outro_eh_loja ? "#006D43" : "#A0AAB2"}
-              />
-            </View>
+            <Avatar
+              fotoUrl={conversa.outro_foto}
+              ehLoja={conversa.outro_eh_loja}
+              tamanho={40}
+            />
             <View className="flex-1 ml-3">
               <View className="flex-row items-center">
                 <Text
@@ -235,7 +230,7 @@ export default function ChatDetalhe() {
                 >
                   {conversa.outro_nome}
                 </Text>
-                {conversa.outro_eh_loja && (
+                {conversa.outro_verificado && (
                   <MaterialIcons
                     name="verified"
                     size={12}
@@ -252,9 +247,17 @@ export default function ChatDetalhe() {
           {conversa.outro_telefone ? (
             <TouchableOpacity
               className="p-2"
-              onPress={() => ligar(conversa.outro_telefone!)}
+              onPress={() =>
+                conversa.outro_whatsapp
+                  ? setContatoAberto(true)
+                  : ligar(conversa.outro_telefone!)
+              }
             >
-              <MaterialIcons name="phone" size={20} color="#006D43" />
+              {conversa.outro_whatsapp ? (
+                <FontAwesome name="whatsapp" size={24} color="#25D366" />
+              ) : (
+                <MaterialIcons name="phone" size={20} color="#006D43" />
+              )}
             </TouchableOpacity>
           ) : null}
         </View>
@@ -364,6 +367,12 @@ export default function ChatDetalhe() {
         onCancelar={() => setPropostaAberta(false)}
         onEnviar={propor}
       />
+      {contatoAberto && conversa.outro_telefone ? (
+        <OpcoesDeContato
+          telefone={conversa.outro_telefone}
+          onFechar={() => setContatoAberto(false)}
+        />
+      ) : null}
       <Modal
         visible={imagemAberta !== null}
         transparent

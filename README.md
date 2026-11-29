@@ -11,8 +11,13 @@ Este app funciona como uma vitrine digital completa e conectada a um banco de da
 ### Funcionalidades principais
 
 - **Cadastro e Login de usuários**, integrado ao banco de dados PostgreSQL com segurança.
-- **Lojas**, com cadastro por CNPJ e telefone, destaque na página inicial e página própria com os produtos.
+- **Esqueci minha senha**, para criar uma nova senha informando o e-mail da conta (sem código de confirmação).
+- **Lojas**, com cadastro por CNPJ e telefone, página própria com os produtos e, quando verificadas, destaque na página inicial.
+- **Contato com a loja**, ligando pelo telefone ou abrindo uma conversa no WhatsApp quando a loja informa que o número é WhatsApp.
 - **Perfil do vendedor**, com todos os produtos anunciados por um cliente ou loja.
+- **Foto de perfil** para vendedores e lojas, tirada na câmera ou escolhida da galeria.
+- **Configurações da conta**, para alterar dados pessoais, endereço (com GPS) e senha. CPF e CNPJ não podem ser alterados.
+- **Verificação de conta**, que concede o selo de verificado (aprovação automática, sem análise de documentos).
 - **Localização por GPS**, que identifica cidade e estado, filtra os anúncios por cidade e abre o local no Google Maps ou no Waze.
 - **Pausar e reativar anúncios**, que ficam ocultos para os outros usuários enquanto pausados.
 - **Destacar anúncios** na página inicial, com pagamento simulado.
@@ -22,7 +27,7 @@ Este app funciona como uma vitrine digital completa e conectada a um banco de da
 - **Anunciar, Editar e Excluir produtos**, permitindo que o usuário tire fotos na hora ou escolha da galeria.
 - **Carrossel de Imagens**, com navegação fluida em anúncios com múltiplas fotos.
 - **Chat entre usuários e lojas**, com mensagens, fotos da câmera ou galeria, aviso de mensagens não lidas e propostas que o vendedor pode aceitar ou recusar.
-- **Perfil**, com os dados do usuário e acesso rápido à edição dos seus anúncios ativos.
+- **Perfil**, com os dados do usuário e acesso rápido à edição dos seus anúncios.
 
 ---
 

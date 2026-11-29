@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Avatar } from "../components/Avatar";
 import { CabecalhoTela } from "../components/CabecalhoTela";
 import { api } from "../lib/api";
 import { Loja } from "../lib/vendedores";
@@ -66,7 +67,7 @@ export default function Lojas() {
           </View>
         ) : lojas.length === 0 ? (
           <Text className="text-sm text-[#6D7A70] text-center mt-10">
-            Nenhuma loja cadastrada ainda.
+            Nenhuma loja verificada ainda.
           </Text>
         ) : (
           lojas.map((loja) => (
@@ -80,9 +81,7 @@ export default function Lojas() {
                 })
               }
             >
-              <View className="w-12 h-12 rounded-full bg-[#E8EEF5] items-center justify-center">
-                <MaterialIcons name="storefront" size={24} color="#006D43" />
-              </View>
+              <Avatar fotoUrl={loja.foto_url} ehLoja tamanho={48} />
               <View className="flex-1 ml-3">
                 <View className="flex-row items-center">
                   <Text

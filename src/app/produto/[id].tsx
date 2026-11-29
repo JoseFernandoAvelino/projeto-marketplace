@@ -35,11 +35,13 @@ import {
 } from "../../lib/produtos";
 import { usuarioAtual } from "../../lib/sessao";
 import { alternarVenda } from "../../lib/vendas";
+import { Vendedor } from "../../lib/vendedores";
 
 export default function DetalhesProduto() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const [produto, setProduto] = useState<Produto | null>(null);
+  const [vendedor, setVendedor] = useState<Vendedor | null>(null);
   const [erro, setErro] = useState("");
   const [fotoAtiva, setFotoAtiva] = useState(0);
   const [propostaAberta, setPropostaAberta] = useState(false);
@@ -56,7 +58,12 @@ export default function DetalhesProduto() {
     useCallback(() => {
       setErro("");
       api<Produto>(`/produtos/${id}?usuario_id=${usuarioAtual()?.id ?? 0}`)
-        .then(setProduto)
+        .then((dados) => {
+          setProduto(dados);
+          api<Vendedor>(`/usuarios/${dados.vendedor_id}`)
+            .then(setVendedor)
+            .catch(() => setVendedor(null));
+        })
         .catch((e) =>
           setErro(
             e instanceof Error ? e.message : "Erro ao carregar o produto.",
@@ -228,7 +235,7 @@ export default function DetalhesProduto() {
           )}
           <View className="flex-row justify-between items-center mb-3">
             <View className="flex-row items-center bg-[#F2F5F9] px-2 py-1 rounded-md">
-              <MaterialIcons name="verified" size={14} color="#0051D5" />
+              <MaterialIcons name="local-offer" size={14} color="#0051D5" />
               <Text className="text-[11px] font-bold text-[#0051D5] ml-1">
                 {produto.condicao}
               </Text>
@@ -270,6 +277,7 @@ export default function DetalhesProduto() {
         <VendedorCard
           nome={produto.vendedor_nome}
           ehLoja={produto.vendedor_eh_loja}
+          vendedor={vendedor?.id === produto.vendedor_id ? vendedor : null}
           onPress={() =>
             router.push({
               pathname: "/vendedor/[id]",

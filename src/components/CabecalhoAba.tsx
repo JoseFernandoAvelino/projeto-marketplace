@@ -1,12 +1,16 @@
 import { MaterialIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Text, TouchableOpacity, View } from "react-native";
+import { useUsuario } from "../lib/sessao";
+import { Avatar } from "./Avatar";
 
 interface CabecalhoAbaProps {
   titulo: string;
 }
 
 export function CabecalhoAba({ titulo }: CabecalhoAbaProps) {
+  const usuario = useUsuario();
+
   return (
     <View className="flex-row justify-between items-center px-5 pt-2 pb-4">
       <View className="flex-row items-center flex-1">
@@ -34,7 +38,11 @@ export function CabecalhoAba({ titulo }: CabecalhoAbaProps) {
           className="w-9 h-9 rounded-full bg-[#E8EEF5] items-center justify-center overflow-hidden"
           onPress={() => router.navigate("/perfil")}
         >
-          <MaterialIcons name="person" size={24} color="#006D43" />
+          {usuario?.foto_url ? (
+            <Avatar fotoUrl={usuario.foto_url} tamanho={36} />
+          ) : (
+            <MaterialIcons name="person" size={24} color="#006D43" />
+          )}
         </TouchableOpacity>
       </View>
     </View>

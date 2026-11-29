@@ -155,7 +155,7 @@ export default function Home() {
               </Text>
               {lojas.length === 0 ? (
                 <Text className="text-xs text-[#6D7A70] pr-5">
-                  Nenhuma loja cadastrada ainda.
+                  Nenhuma loja verificada ainda.
                 </Text>
               ) : (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -163,6 +163,7 @@ export default function Home() {
                     <LojaAvatar
                       key={loja.id}
                       nome={loja.nome}
+                      fotoUrl={loja.foto_url}
                       onPress={() =>
                         router.push({
                           pathname: "/vendedor/[id]",

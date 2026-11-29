@@ -76,7 +76,7 @@ export default function Login() {
             />
             <View className="flex-row justify-between items-center mb-2 -mt-1">
               <Text className="text-xs font-bold text-[#555]">Senha</Text>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={() => router.push("/esqueci-senha")}>
                 <Text className="text-xs font-bold text-[#0051D5]">
                   Esqueci minha senha
                 </Text>

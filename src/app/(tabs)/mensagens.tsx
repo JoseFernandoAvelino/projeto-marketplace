@@ -135,6 +135,8 @@ export default function Mensagens() {
                 key={conversa.id}
                 nome={conversa.outro_nome}
                 ehLoja={conversa.outro_eh_loja}
+                fotoUrl={conversa.outro_foto}
+                verificado={conversa.outro_verificado}
                 produto={conversa.produto_titulo}
                 ultimaMensagem={resumo(conversa)}
                 tempo={momentoNaLista(conversa.ultima_mensagem_em!)}

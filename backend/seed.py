@@ -1,7 +1,7 @@
 import bcrypt
 
 from app.db import executar
-from app.models import loja_model
+from app.models import loja_model, usuario_model
 from app.use_cases.produtos import endereco
 
 senha = bcrypt.hashpw(b"123456", bcrypt.gensalt()).decode()
@@ -25,7 +25,8 @@ produtos = [
      "Surubim", "https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=400&q=80"),
 ]
 
-loja = loja_model.criar("Loja Exemplo", "loja@app.com", senha, "11222333000181", "81900000000")
+loja = loja_model.criar("Loja Exemplo", "loja@app.com", senha, "11222333000181", "81900000000", True)
+usuario_model.verificar(loja["id"])
 produtos.append(
     (loja["id"], "Notebook 15 polegadas", "Produto com garantia da loja.", "celulares", 2890, "Novo",
      "Surubim", "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400&q=80"),

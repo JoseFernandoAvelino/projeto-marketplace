@@ -13,6 +13,7 @@ import { Botao } from "../components/Botao";
 import { CabecalhoAuth } from "../components/CabecalhoAuth";
 import { Input } from "../components/Input";
 import { SeletorTipoConta, TipoConta } from "../components/SeletorTipoConta";
+import { ToggleSwitch } from "../components/ToggleSwitch";
 import { api } from "../lib/api";
 import { mascaraCnpj, mascaraCpf, mascaraTelefone } from "../lib/mascaras";
 
@@ -22,6 +23,7 @@ export default function Cadastro() {
   const [cpf, setCpf] = useState("");
   const [cnpj, setCnpj] = useState("");
   const [telefone, setTelefone] = useState("");
+  const [whatsapp, setWhatsapp] = useState(false);
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
@@ -55,7 +57,9 @@ export default function Cadastro() {
       const dados = { nome: nome.trim(), email: email.trim(), senha };
       await api(ehLoja ? "/lojas" : "/usuarios", {
         metodo: "POST",
-        corpo: ehLoja ? { ...dados, cnpj, telefone } : { ...dados, cpf },
+        corpo: ehLoja
+          ? { ...dados, cnpj, telefone, whatsapp }
+          : { ...dados, cpf },
       });
       setSucesso("Cadastro realizado! Redirecionando...");
       setTimeout(() => router.replace("/"), 1200);
@@ -100,7 +104,7 @@ export default function Cadastro() {
             </Text>
             <Input
               icone={ehLoja ? "storefront" : "person-outline"}
-              placeholder={ehLoja ? "Nome fantasia da loja" : "Seu nome"}
+              placeholder={ehLoja ? "Nome da loja" : "Seu nome"}
               value={nome}
               onChangeText={setNome}
               autoCapitalize="words"
@@ -137,12 +141,20 @@ export default function Cadastro() {
                 </Text>
                 <Input
                   icone="phone"
-                  placeholder="8798800-8800"
+                  placeholder="8190000-0000"
                   value={telefone}
                   onChangeText={(texto) => setTelefone(mascaraTelefone(texto))}
                   keyboardType="phone-pad"
                   maxLength={12}
                 />
+                <View className="mb-5">
+                  <ToggleSwitch
+                    ativo={whatsapp}
+                    onToggle={() => setWhatsapp(!whatsapp)}
+                    titulo="Esse número é WhatsApp"
+                    subtitulo="Clientes poderão iniciar uma conversa"
+                  />
+                </View>
               </>
             )}
             <Text className="text-xs font-bold text-[#555] mb-2 -mt-1">

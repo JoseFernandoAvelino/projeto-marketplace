@@ -8,7 +8,9 @@ router = APIRouter(tags=["Lojas"])
 
 @router.post("/lojas", status_code=201)
 def cadastrar_loja(dados: NovaLoja):
-    return lojas.cadastrar_loja.executar(dados.nome, dados.cnpj, dados.telefone, dados.email, dados.senha)
+    return lojas.cadastrar_loja.executar(
+        dados.nome, dados.cnpj, dados.telefone, dados.whatsapp, dados.email, dados.senha
+    )
 
 
 @router.get("/lojas")

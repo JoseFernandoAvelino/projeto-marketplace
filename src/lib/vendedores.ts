@@ -3,6 +3,7 @@ export interface Loja {
   nome: string;
   telefone: string;
   total_produtos: number;
+  foto_url: string;
   criado_em: string;
 }
 
@@ -11,6 +12,9 @@ export interface Vendedor {
   nome: string;
   tipo: "cliente" | "loja";
   telefone: string | null;
+  whatsapp: boolean;
+  foto_url: string;
+  verificado: boolean;
   criado_em: string;
 }
 

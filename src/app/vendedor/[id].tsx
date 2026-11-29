@@ -1,19 +1,21 @@
-import { MaterialIcons } from "@expo/vector-icons";
+import { FontAwesome, MaterialIcons } from "@expo/vector-icons";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
-  Linking,
   ScrollView,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Avatar } from "../../components/Avatar";
 import { CabecalhoTela } from "../../components/CabecalhoTela";
 import { ListaProdutos } from "../../components/ListaProdutos";
+import { OpcoesDeContato } from "../../components/OpcoesDeContato";
+import { SeloVerificado } from "../../components/SeloVerificado";
 import { api } from "../../lib/api";
+import { ligar } from "../../lib/contato";
 import { Produto } from "../../lib/produtos";
 import { idDoVisitante } from "../../lib/sessao";
 import { mascaraTelefone } from "../../lib/mascaras";
@@ -25,6 +27,7 @@ export default function PerfilVendedor() {
   const [produtos, setProdutos] = useState<Produto[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
+  const [contatoAberto, setContatoAberto] = useState(false);
 
   async function carregar() {
     setCarregando(true);
@@ -54,12 +57,6 @@ export default function PerfilVendedor() {
   const ehLoja = vendedor?.tipo === "loja";
   const disponiveis = produtos.filter((produto) => !produto.vendido);
   const vendidos = produtos.filter((produto) => produto.vendido);
-
-  function ligar(telefone: string) {
-    Linking.openURL(`tel:${telefone}`).catch(() =>
-      Alert.alert("Erro", "Não foi possível abrir o telefone."),
-    );
-  }
 
   return (
     <SafeAreaView className="flex-1 bg-[#F7F8FC]" edges={["top"]}>
@@ -91,22 +88,17 @@ export default function PerfilVendedor() {
           contentContainerStyle={{ paddingBottom: 40 }}
         >
           <View className="items-center bg-white rounded-b-3xl px-5 pt-6 pb-6 shadow-sm elevation-1">
-            <View className="w-24 h-24 rounded-full bg-[#E8EEF5] items-center justify-center">
-              <MaterialIcons
-                name={ehLoja ? "storefront" : "person"}
-                size={48}
-                color={ehLoja ? "#006D43" : "#A0AAB2"}
-              />
-            </View>
+            <Avatar
+              fotoUrl={vendedor.foto_url}
+              ehLoja={ehLoja}
+              tamanho={96}
+            />
             <Text className="text-xl font-black text-[#111] mt-3 text-center">
               {vendedor.nome}
             </Text>
-            {ehLoja && (
-              <View className="flex-row items-center bg-[#EAF3EE] px-2 py-1 rounded-full mt-2">
-                <MaterialIcons name="verified" size={12} color="#00995D" />
-                <Text className="text-[10px] font-bold text-[#00995D] ml-1">
-                  Loja Verificada
-                </Text>
+            {vendedor.verificado && (
+              <View className="mt-2">
+                <SeloVerificado ehLoja={ehLoja} />
               </View>
             )}
             <Text className="text-[11px] text-[#6D7A70] mt-2">
@@ -115,9 +107,17 @@ export default function PerfilVendedor() {
             {ehLoja && vendedor.telefone ? (
               <TouchableOpacity
                 className="flex-row items-center bg-[#006D43] rounded-full px-5 py-3 mt-4"
-                onPress={() => ligar(vendedor.telefone!)}
+                onPress={() =>
+                  vendedor.whatsapp
+                    ? setContatoAberto(true)
+                    : ligar(vendedor.telefone!)
+                }
               >
-                <MaterialIcons name="phone" size={16} color="#FFF" />
+                {vendedor.whatsapp ? (
+                  <FontAwesome name="whatsapp" size={18} color="#FFF" />
+                ) : (
+                  <MaterialIcons name="phone" size={16} color="#FFF" />
+                )}
                 <Text className="text-white text-sm font-bold ml-2">
                   {mascaraTelefone(vendedor.telefone)}
                 </Text>
@@ -152,6 +152,12 @@ export default function PerfilVendedor() {
           </View>
         </ScrollView>
       )}
+      {contatoAberto && vendedor?.telefone ? (
+        <OpcoesDeContato
+          telefone={vendedor.telefone}
+          onFechar={() => setContatoAberto(false)}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }

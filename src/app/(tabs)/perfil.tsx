@@ -11,12 +11,13 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AnuncioPerfilCard } from "../../components/AnuncioPerfilCard";
+import { Avatar } from "../../components/Avatar";
 import { Botao } from "../../components/Botao";
-import { ConfiguracaoItem } from "../../components/ConfiguracaoItem";
-import { EstatisticaPerfil } from "../../components/EstatisticaPerfil";
+import { FotoDePerfil } from "../../components/FotoDePerfil";
+import { SeloVerificado } from "../../components/SeloVerificado";
 import { api } from "../../lib/api";
 import { Produto } from "../../lib/produtos";
-import { sair, usuarioAtual } from "../../lib/sessao";
+import { useUsuario } from "../../lib/sessao";
 import { alternarVenda } from "../../lib/vendas";
 
 type Aba = "ativos" | "vendidos" | "pausados";
@@ -32,7 +33,7 @@ const ABAS: { id: Aba; titulo: string; vazio: string }[] = [
 ];
 
 export default function Perfil() {
-  const usuario = usuarioAtual();
+  const usuario = useUsuario();
   const ehLoja = usuario?.tipo === "loja";
   const [anuncios, setAnuncios] = useState<Produto[]>([]);
   const [carregando, setCarregando] = useState(true);
@@ -55,11 +56,6 @@ export default function Perfil() {
         .finally(() => setCarregando(false));
     }, [usuario?.id]),
   );
-
-  function sairDaConta() {
-    sair();
-    router.replace("/");
-  }
 
   async function alternarPausa(anuncio: Produto) {
     if (!usuario) return;
@@ -182,9 +178,13 @@ export default function Perfil() {
           >
             <MaterialIcons name="favorite" size={22} color="#006D43" />
           </TouchableOpacity>
-          <View className="w-9 h-9 rounded-full bg-[#E8EEF5] items-center justify-center overflow-hidden">
+          <TouchableOpacity
+            className="w-9 h-9 rounded-full bg-[#E8EEF5] items-center justify-center overflow-hidden"
+            onPress={() => router.push("/configuracoes")}
+            accessibilityLabel="Configurações"
+          >
             <MaterialIcons name="settings" size={24} color="#006D43" />
-          </View>
+          </TouchableOpacity>
         </View>
       </View>
       <ScrollView
@@ -192,59 +192,25 @@ export default function Perfil() {
         contentContainerStyle={{ paddingBottom: 100 }}
       >
         <View className="items-center mt-2 px-5">
-          <View className="relative">
-            <View className="w-24 h-24 rounded-full bg-[#E8EEF5] items-center justify-center border-4 border-white shadow-sm elevation-2">
-              <MaterialIcons
-                name={ehLoja ? "storefront" : "person"}
-                size={48}
-                color={ehLoja ? "#006D43" : "#A0AAB2"}
-              />
+          {usuario ? (
+            <FotoDePerfil usuario={usuario} />
+          ) : (
+            <Avatar tamanho={96} />
+          )}
+          <Text className="text-xl font-black text-[#111] mt-3 text-center">
+            {usuario?.nome ?? "Visitante"}
+          </Text>
+          {usuario?.verificado && (
+            <View className="mt-2">
+              <SeloVerificado ehLoja={ehLoja} />
             </View>
-            <TouchableOpacity className="absolute top-0 right-0 bg-white p-1.5 rounded-full shadow-sm elevation-1">
-              <MaterialIcons name="photo-camera" size={14} color="#0051D5" />
-            </TouchableOpacity>
-            <View className="absolute bottom-0 right-2 bg-white rounded-full p-0.5 shadow-sm elevation-1">
-              <MaterialIcons name="verified" size={20} color="#00995D" />
-            </View>
-          </View>
-          <View className="flex-row items-center mt-3">
-            <Text className="text-xl font-black text-[#111]">
-              {usuario?.nome ?? "Visitante"}
-            </Text>
-            <View className="flex-row items-center bg-[#EAF3EE] px-2 py-0.5 rounded-full ml-2">
-              <MaterialIcons name="security" size={10} color="#00995D" />
-              <Text className="text-[9px] font-bold text-[#00995D] ml-1">
-                {ehLoja ? "Loja Verificada" : "Verificado"}
-              </Text>
-            </View>
-          </View>
-          <View className="flex-row items-center mt-1">
+          )}
+          <View className="flex-row items-center mt-2">
             <MaterialIcons name="calendar-today" size={10} color="#6D7A70" />
             <Text className="text-[11px] text-[#6D7A70] ml-1">
               {usuario?.email ?? "Faça login para ver seus anúncios"}
             </Text>
           </View>
-        </View>
-        <View className="bg-white mx-5 mt-6 rounded-2xl flex-row items-center py-2 shadow-sm elevation-1 border border-[#F2F5F9]">
-          <EstatisticaPerfil
-            valor={String(porAba.vendidos.length)}
-            label="Vendidos"
-            icone="shopping-bag"
-          />
-          <View className="w-[1px] h-10 bg-[#F2F5F9]" />
-          <EstatisticaPerfil
-            valor="4.9"
-            label="48 avaliações"
-            icone="star"
-            corIcone="#F59E0B"
-          />
-          <View className="w-[1px] h-10 bg-[#F2F5F9]" />
-          <EstatisticaPerfil
-            valor="100%"
-            label="Responsivo"
-            icone="bolt"
-            corIcone="#0051D5"
-          />
         </View>
         <View className="px-5 mt-5">
           <Botao
@@ -255,23 +221,13 @@ export default function Perfil() {
           />
         </View>
         <View className="px-5 mt-8 mb-4">
-          <View className="flex-row justify-between items-center mb-3">
-            <View className="flex-row items-center">
-              <Text className="text-lg font-bold text-[#111]">
-                Meus Anúncios
+          <View className="flex-row items-center mb-3">
+            <Text className="text-lg font-bold text-[#111]">Meus Anúncios</Text>
+            <View className="bg-[#E8EEF5] px-2 py-0.5 rounded-full ml-2">
+              <Text className="text-[10px] font-bold text-[#0051D5]">
+                {anuncios.length}
               </Text>
-              <View className="bg-[#E8EEF5] px-2 py-0.5 rounded-full ml-2">
-                <Text className="text-[10px] font-bold text-[#0051D5]">
-                  {anuncios.length}
-                </Text>
-              </View>
             </View>
-            <TouchableOpacity className="flex-row items-center">
-              <MaterialIcons name="filter-list" size={16} color="#006D43" />
-              <Text className="text-xs font-bold text-[#006D43] ml-1">
-                Filtrar
-              </Text>
-            </TouchableOpacity>
           </View>
           <View className="flex-row bg-[#F2F5F9] rounded-full p-1 mb-4">
             {ABAS.map((opcao) => (
@@ -332,51 +288,6 @@ export default function Perfil() {
             ))
           )}
         </View>
-        <View className="px-5 mt-4 mb-8">
-          <Text className="text-lg font-bold text-[#111] mb-2">
-            Configurações da Conta
-          </Text>
-          <View className="bg-white rounded-2xl px-4 py-1 border border-[#F2F5F9] shadow-sm elevation-1">
-            <ConfiguracaoItem
-              titulo="Dados Pessoais e Endereço"
-              subtitulo="Verifique ou altere seus dados pessoais e endereço"
-              icone="badge"
-            />
-            <ConfiguracaoItem
-              titulo="Planos e Assinaturas"
-              subtitulo="Destaque seu perfil e seus itens"
-              icone="store"
-            />
-            <ConfiguracaoItem
-              titulo="Pagamentos"
-              subtitulo="Configure e revise seus pagamentos"
-              icone="account-balance-wallet"
-            />
-            <ConfiguracaoItem
-              titulo="Segurança & Verificação"
-              subtitulo="Autentique sua conta e ganhe o selo de verificado"
-              icone="security"
-            />
-            <ConfiguracaoItem
-              titulo="Configurações do App"
-              subtitulo="Configure o app da sua maneira"
-              icone="settings"
-            />
-          </View>
-        </View>
-        <TouchableOpacity
-          className="flex-row items-center justify-center mx-5 py-4 bg-white rounded-2xl border border-[#F2F5F9] shadow-sm elevation-1"
-          onPress={sairDaConta}
-        >
-          <MaterialIcons name="logout" size={20} color="#D32F2F" />
-          <Text className="text-sm font-bold text-[#D32F2F] ml-2">
-            Sair da Conta
-          </Text>
-        </TouchableOpacity>
-
-        <Text className="text-[10px] text-[#A0AAB2] text-center mt-6 mb-4">
-          App Marketplace
-        </Text>
       </ScrollView>
     </SafeAreaView>
   );

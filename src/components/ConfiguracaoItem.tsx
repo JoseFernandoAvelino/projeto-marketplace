@@ -6,6 +6,7 @@ interface ConfiguracaoItemProps {
   subtitulo: string;
   icone: keyof typeof MaterialIcons.glyphMap;
   alerta?: boolean;
+  onPress: () => void;
 }
 
 export function ConfiguracaoItem({
@@ -13,9 +14,13 @@ export function ConfiguracaoItem({
   subtitulo,
   icone,
   alerta,
+  onPress,
 }: ConfiguracaoItemProps) {
   return (
-    <TouchableOpacity className="flex-row items-center py-4 border-b border-[#F2F5F9]">
+    <TouchableOpacity
+      className="flex-row items-center py-4 border-b border-[#F2F5F9]"
+      onPress={onPress}
+    >
       <View className="w-10 h-10 bg-[#E8EEF5] rounded-full items-center justify-center relative">
         <MaterialIcons name={icone} size={20} color="#0051D5" />
       </View>

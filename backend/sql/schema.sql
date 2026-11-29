@@ -6,13 +6,18 @@ CREATE TABLE usuarios (
   cpf        VARCHAR(11)  UNIQUE,
   email      VARCHAR(150) NOT NULL UNIQUE,
   senha      TEXT         NOT NULL,
+  foto_url   TEXT         NOT NULL DEFAULT '',
+  cidade     VARCHAR(55)  NOT NULL DEFAULT '',
+  estado     VARCHAR(2)   NOT NULL DEFAULT '',
+  verificado BOOLEAN      NOT NULL DEFAULT FALSE,
   criado_em  TIMESTAMP    NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE lojas (
   usuario_id  INTEGER     PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
   cnpj        VARCHAR(14) NOT NULL UNIQUE,
-  telefone    VARCHAR(11) NOT NULL
+  telefone    VARCHAR(11) NOT NULL,
+  whatsapp    BOOLEAN     NOT NULL DEFAULT FALSE
 );
 
 CREATE TABLE produtos (

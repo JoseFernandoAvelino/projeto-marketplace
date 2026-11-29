@@ -1,9 +1,12 @@
 import { MaterialIcons } from "@expo/vector-icons";
 import { Text, TouchableOpacity, View } from "react-native";
+import { Avatar } from "./Avatar";
 
 interface ConversaCardProps {
   nome: string;
   ehLoja: boolean;
+  fotoUrl: string;
+  verificado: boolean;
   produto: string;
   ultimaMensagem: string;
   tempo: string;
@@ -14,6 +17,8 @@ interface ConversaCardProps {
 export function ConversaCard({
   nome,
   ehLoja,
+  fotoUrl,
+  verificado,
   produto,
   ultimaMensagem,
   tempo,
@@ -28,13 +33,7 @@ export function ConversaCard({
       className="bg-white flex-row items-center px-5 py-4 border-b border-[#F2F5F9]"
       activeOpacity={0.7}
     >
-      <View className="w-14 h-14 rounded-full bg-[#E8EEF5] items-center justify-center">
-        <MaterialIcons
-          name={ehLoja ? "storefront" : "person"}
-          size={28}
-          color={ehLoja ? "#006D43" : "#A0AAB2"}
-        />
-      </View>
+      <Avatar fotoUrl={fotoUrl} ehLoja={ehLoja} tamanho={56} />
 
       <View className="flex-1 ml-4">
         <View className="flex-row justify-between items-center mb-1">
@@ -45,7 +44,7 @@ export function ConversaCard({
             >
               {nome}
             </Text>
-            {ehLoja && (
+            {verificado && (
               <MaterialIcons
                 name="verified"
                 size={14}
