@@ -72,10 +72,6 @@ export async function enviarImagem(
   }
 }
 
-export function urlDaImagem(caminho: string) {
-  return caminho.startsWith("http") ? caminho : API_URL + caminho;
-}
-
 function lerData(data: string) {
   const emMilissegundos = data.replace(/(\.\d{3})\d+/, "$1");
   return new Date(

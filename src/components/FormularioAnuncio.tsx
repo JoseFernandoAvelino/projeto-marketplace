@@ -20,7 +20,7 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
-import { api, API_URL } from "../lib/api";
+import { api, API_URL, urlDaImagem } from "../lib/api";
 import { CATEGORIAS, CONDICOES, lerPreco, Produto } from "../lib/produtos";
 import { usuarioAtual } from "../lib/sessao";
 import { Botao } from "./Botao";
@@ -54,6 +54,7 @@ export function FormularioAnuncio({ produtoId }: FormularioAnuncioProps) {
       `/produtos/${produtoId}?usuario_id=${usuarioAtual()?.id ?? 0}`,
     )
       .then((p) => {
+        setFotos(p.imagens);
         setTitulo(p.titulo);
         setCategoria(p.categoria);
         setPreco(String(p.preco).replace(".", ","));
@@ -161,7 +162,7 @@ export function FormularioAnuncio({ produtoId }: FormularioAnuncioProps) {
       const urlsFinais = [];
 
       for (const uri of fotos) {
-        if (uri.startsWith("http")) {
+        if (uri.startsWith("http") || uri.startsWith("/uploads/")) {
           urlsFinais.push(uri);
         } else {
           const response = await FileSystem.uploadAsync(
@@ -180,7 +181,7 @@ export function FormularioAnuncio({ produtoId }: FormularioAnuncioProps) {
 
           const data = JSON.parse(response.body);
 
-          urlsFinais.push(`${API_URL}${data.url}`);
+          urlsFinais.push(data.url);
         }
       }
 
@@ -286,7 +287,7 @@ export function FormularioAnuncio({ produtoId }: FormularioAnuncioProps) {
                   className="w-24 h-24 rounded-xl mr-3 relative border border-[#E8EEF5]"
                 >
                   <Image
-                    source={{ uri }}
+                    source={{ uri: urlDaImagem(uri) }}
                     className="w-full h-full rounded-xl"
                   />
 

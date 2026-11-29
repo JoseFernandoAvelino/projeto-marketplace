@@ -23,7 +23,7 @@ import { Botao } from "../../components/Botao";
 import { CabecalhoTela } from "../../components/CabecalhoTela";
 import { ModalProposta } from "../../components/ModalProposta";
 import { VendedorCard } from "../../components/VendedorCard";
-import { api } from "../../lib/api";
+import { api, urlDaImagem } from "../../lib/api";
 import { enviarProposta } from "../../lib/chat";
 import { formatarPreco, Produto, tempoDesde } from "../../lib/produtos";
 import { usuarioAtual } from "../../lib/sessao";
@@ -141,7 +141,7 @@ export default function DetalhesProduto() {
                 style={{ width: larguraEcra, height: 320 }}
                 renderItem={({ item }) => (
                   <Image
-                    source={{ uri: item }}
+                    source={{ uri: urlDaImagem(item) }}
                     style={{ width: larguraEcra, height: 320 }}
                     resizeMode="cover"
                   />

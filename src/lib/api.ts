@@ -10,6 +10,10 @@ function descobrirEndereco() {
 
 export const API_URL = descobrirEndereco();
 
+export function urlDaImagem(caminho: string) {
+  return caminho.startsWith("/uploads/") ? API_URL + caminho : caminho;
+}
+
 type Opcoes = {
   metodo?: "GET" | "POST" | "PUT" | "DELETE";
   corpo?: unknown;

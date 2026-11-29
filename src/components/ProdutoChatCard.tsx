@@ -1,5 +1,6 @@
 import { MaterialIcons } from "@expo/vector-icons";
 import { Image, Text, TouchableOpacity, View } from "react-native";
+import { urlDaImagem } from "../lib/api";
 
 interface ProdutoChatCardProps {
   titulo: string;
@@ -25,7 +26,7 @@ export function ProdutoChatCard({
       <View className="w-14 h-14 bg-[#E8EEF5] rounded-xl items-center justify-center overflow-hidden">
         {imagem ? (
           <Image
-            source={{ uri: imagem }}
+            source={{ uri: urlDaImagem(imagem) }}
             style={{ width: 56, height: 56 }}
             resizeMode="cover"
           />

@@ -1,5 +1,6 @@
 import { MaterialIcons } from "@expo/vector-icons";
 import { Image, Text, TouchableOpacity, View } from "react-native";
+import { urlDaImagem } from "../lib/api";
 
 interface AnuncioPerfilCardProps {
   titulo: string;
@@ -42,7 +43,7 @@ export function AnuncioPerfilCard({
         <View className="w-20 h-20 bg-[#E8EEF5] rounded-xl items-center justify-center overflow-hidden">
           {imagem ? (
             <Image
-              source={{ uri: imagem }}
+              source={{ uri: urlDaImagem(imagem) }}
               className="w-full h-full"
               resizeMode="cover"
             />

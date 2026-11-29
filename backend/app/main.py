@@ -1,9 +1,18 @@
+import os
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.exceptions import DadosInvalidos, ErroDeNegocio, NaoAutenticado, NaoEncontrado, SemPermissao
+from app.exceptions import (
+    DadosInvalidos,
+    ErroDeNegocio,
+    FalhaNoArmazenamento,
+    NaoAutenticado,
+    NaoEncontrado,
+    SemPermissao,
+)
 from app.routes import (
     conversa_routes,
     destaque_routes,
@@ -19,6 +28,7 @@ STATUS_DOS_ERROS = {
     NaoAutenticado: 401,
     SemPermissao: 403,
     NaoEncontrado: 404,
+    FalhaNoArmazenamento: 502,
 }
 
 app = FastAPI(
@@ -26,6 +36,7 @@ app = FastAPI(
     description="Backend do App Marketplace: usuários, produtos, chat e propostas.",
 )
 
+os.makedirs("uploads", exist_ok=True)
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 app.add_middleware(

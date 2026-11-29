@@ -16,3 +16,7 @@ class SemPermissao(ErroDeNegocio):
 
 class NaoEncontrado(ErroDeNegocio):
     pass
+
+
+class FalhaNoArmazenamento(ErroDeNegocio):
+    pass

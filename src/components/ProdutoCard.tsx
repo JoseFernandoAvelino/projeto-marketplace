@@ -1,5 +1,6 @@
 import { MaterialIcons } from "@expo/vector-icons";
 import { Image, Text, TouchableOpacity, View } from "react-native";
+import { urlDaImagem } from "../lib/api";
 
 interface ProdutoCardProps {
   imagem?: string;
@@ -35,7 +36,7 @@ export function ProdutoCard({
       <View className="relative w-full h-36 bg-[#F2F5F9] items-center justify-center">
         {imagem ? (
           <Image
-            source={{ uri: imagem }}
+            source={{ uri: urlDaImagem(imagem) }}
             className="w-full h-full"
             resizeMode="cover"
           />

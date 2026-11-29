@@ -21,7 +21,7 @@ import { MensagemBalao } from "../../components/MensagemBalao";
 import { ModalProposta } from "../../components/ModalProposta";
 import { ProdutoChatCard } from "../../components/ProdutoChatCard";
 import { PropostaBalao } from "../../components/PropostaBalao";
-import { api } from "../../lib/api";
+import { api, urlDaImagem } from "../../lib/api";
 import { useAtualizacaoPeriodica } from "../../lib/atualizacao";
 import {
   Conversa,
@@ -30,7 +30,6 @@ import {
   formatarHora,
   Mensagem,
   rotuloDoDia,
-  urlDaImagem,
 } from "../../lib/chat";
 import { formatarPreco } from "../../lib/produtos";
 import { usuarioAtual } from "../../lib/sessao";

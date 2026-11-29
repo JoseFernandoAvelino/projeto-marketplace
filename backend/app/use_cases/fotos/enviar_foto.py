@@ -1,18 +1,24 @@
 import os
-import shutil
 from uuid import uuid4
 
-PASTA_UPLOADS = "uploads"
+from app import storage
+from app.exceptions import DadosInvalidos
+
+TIPOS_ACEITOS = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+    ".gif": "image/gif",
+    ".heic": "image/heic",
+}
 
 
 def executar(nome_original, conteudo):
-    os.makedirs(PASTA_UPLOADS, exist_ok=True)
+    extensao = os.path.splitext(nome_original or "")[1].lower()
+    if extensao not in TIPOS_ACEITOS:
+        raise DadosInvalidos("Envie apenas imagens.")
 
-    extensao = nome_original.split(".")[-1] if nome_original and "." in nome_original else "jpg"
-    nome_arquivo = f"{uuid4().hex}.{extensao}"
-    caminho_salvo = f"{PASTA_UPLOADS}/{nome_arquivo}"
-
-    with open(caminho_salvo, "wb") as destino:
-        shutil.copyfileobj(conteudo, destino)
-
-    return {"url": f"/{caminho_salvo}"}
+    nome_arquivo = f"{uuid4().hex}{extensao}"
+    url = storage.salvar(nome_arquivo, conteudo.read(), TIPOS_ACEITOS[extensao])
+    return {"url": url}

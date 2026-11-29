@@ -103,10 +103,32 @@ venv\Scripts\activate  # No Windows
 # source venv/bin/activate # No Mac/Linux
 ```
 
-Instale as dependências e inicie o servidor:
+Instale as dependências:
 
 ```bash
 pip install -r requirements.txt
+```
+
+Configure o banco de dados e as imagens: copie `backend/.env.example` para `backend/.env` e preencha.
+
+| Variável              | O que colocar                                                                                             |
+| --------------------- | --------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`        | Conexão do PostgreSQL. No Supabase, use a opção **Session pooler** do botão **Connect**.                   |
+| `SUPABASE_URL`        | Endereço do projeto (`https://xxxx.supabase.co`).                                                          |
+| `SUPABASE_SECRET_KEY` | Chave secreta (`sb_secret_...`). Nunca envie essa chave para o GitHub nem coloque no aplicativo.           |
+
+No Supabase, crie em **Storage** um bucket **público** chamado `fotos`. Sem as variáveis `SUPABASE_URL` e `SUPABASE_SECRET_KEY`, as imagens são salvas na pasta `backend/uploads`.
+
+Crie as tabelas e os dados de exemplo apenas na primeira vez, pois `db_init.py` **apaga todos os dados**:
+
+```bash
+python db_init.py
+python seed.py
+```
+
+Inicie o servidor:
+
+```bash
 uvicorn app.main:app --host 0.0.0.0 --port 3333
 ```
 
