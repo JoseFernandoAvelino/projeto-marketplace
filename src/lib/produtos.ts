@@ -14,6 +14,8 @@ export interface Produto {
   faz_entrega: boolean;
   aceita_troca: boolean;
   localizacao: string;
+  cidade: string;
+  estado: string;
   imagens: string[];
   criado_em: string;
   pausado: boolean;

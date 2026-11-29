@@ -10,7 +10,7 @@ SELECT_PRODUTO = """
 """
 
 
-def listar(busca=None, categoria=None, vendedor_id=None, incluir_pausados=False):
+def listar(busca=None, categoria=None, vendedor_id=None, cidade=None, incluir_pausados=False):
     filtros = []
     valores = []
 
@@ -25,9 +25,22 @@ def listar(busca=None, categoria=None, vendedor_id=None, incluir_pausados=False)
     if vendedor_id is not None:
         filtros.append("produtos.vendedor_id = %s")
         valores.append(vendedor_id)
+    if cidade:
+        filtros.append("lower(produtos.cidade) = lower(%s)")
+        valores.append(cidade.strip())
 
     where = "WHERE " + " AND ".join(filtros) if filtros else ""
     return executar(f"{SELECT_PRODUTO} {where} ORDER BY produtos.criado_em DESC", valores)
+
+
+def listar_cidades():
+    return executar(
+        """SELECT MIN(cidade) AS cidade, MAX(estado) AS estado, COUNT(*) AS total
+           FROM produtos
+           WHERE NOT pausado AND cidade <> ''
+           GROUP BY lower(cidade)
+           ORDER BY total DESC, cidade"""
+    )
 
 
 def buscar_por_id(produto_id):
@@ -57,13 +70,13 @@ def criar(dados):
     return executar_um(
         """INSERT INTO produtos
              (vendedor_id, titulo, descricao, categoria, preco, condicao,
-              aceita_proposta, faz_entrega, aceita_troca, localizacao, imagens)
-           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+              aceita_proposta, faz_entrega, aceita_troca, localizacao, cidade, estado, imagens)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
            RETURNING *""",
         (
             dados["usuario_id"], dados["titulo"], dados["descricao"], dados["categoria"], dados["preco"],
             dados["condicao"], dados["aceita_proposta"], dados["faz_entrega"], dados["aceita_troca"],
-            dados["localizacao"], dados["imagens"],
+            dados["localizacao"], dados["cidade"], dados["estado"], dados["imagens"],
         ),
     )
 
@@ -72,13 +85,14 @@ def atualizar(produto_id, dados):
     return executar_um(
         """UPDATE produtos SET
              titulo = %s, descricao = %s, categoria = %s, preco = %s, condicao = %s,
-             aceita_proposta = %s, faz_entrega = %s, aceita_troca = %s, localizacao = %s, imagens = %s
+             aceita_proposta = %s, faz_entrega = %s, aceita_troca = %s, localizacao = %s,
+             cidade = %s, estado = %s, imagens = %s
            WHERE id = %s
            RETURNING *""",
         (
             dados["titulo"], dados["descricao"], dados["categoria"], dados["preco"], dados["condicao"],
             dados["aceita_proposta"], dados["faz_entrega"], dados["aceita_troca"], dados["localizacao"],
-            dados["imagens"], produto_id,
+            dados["cidade"], dados["estado"], dados["imagens"], produto_id,
         ),
     )
 

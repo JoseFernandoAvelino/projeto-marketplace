@@ -13,6 +13,7 @@ Este app funciona como uma vitrine digital completa e conectada a um banco de da
 - **Cadastro e Login de usuários**, integrado ao banco de dados PostgreSQL com segurança.
 - **Lojas**, com cadastro por CNPJ e telefone, destaque na página inicial e página própria com os produtos.
 - **Perfil do vendedor**, com todos os produtos anunciados por um cliente ou loja.
+- **Localização por GPS**, que identifica cidade e estado, filtra os anúncios por cidade e abre o local no Google Maps ou no Waze.
 - **Pausar e reativar anúncios**, que ficam ocultos para os outros usuários enquanto pausados.
 - **Destacar anúncios** na página inicial, com pagamento simulado.
 - **Vitrine de produtos** (abas _Início_ / _Explorar_), listando os itens mais recentes da comunidade com preços e condições.

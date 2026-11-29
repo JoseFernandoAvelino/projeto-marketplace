@@ -21,6 +21,7 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import { api, API_URL, urlDaImagem } from "../lib/api";
+import { obterEnderecoAtual } from "../lib/localizacao";
 import { CATEGORIAS, CONDICOES, lerPreco, Produto } from "../lib/produtos";
 import { usuarioAtual } from "../lib/sessao";
 import { Botao } from "./Botao";
@@ -41,7 +42,9 @@ export function FormularioAnuncio({ produtoId }: FormularioAnuncioProps) {
   const [preco, setPreco] = useState("");
   const [condicao, setCondicao] = useState("");
   const [descricao, setDescricao] = useState("");
-  const [localizacao, setLocalizacao] = useState("Centro, Surubim - PE");
+  const [cidade, setCidade] = useState("");
+  const [estado, setEstado] = useState("");
+  const [localizando, setLocalizando] = useState(false);
   const [aceitaProposta, setAceitaProposta] = useState(true);
   const [fazEntrega, setFazEntrega] = useState(false);
   const [aceitaTroca, setAceitaTroca] = useState(false);
@@ -60,7 +63,8 @@ export function FormularioAnuncio({ produtoId }: FormularioAnuncioProps) {
         setPreco(String(p.preco).replace(".", ","));
         setCondicao(p.condicao);
         setDescricao(p.descricao);
-        setLocalizacao(p.localizacao);
+        setCidade(p.cidade);
+        setEstado(p.estado);
         setAceitaProposta(p.aceita_proposta);
         setFazEntrega(p.faz_entrega);
         setAceitaTroca(p.aceita_troca);
@@ -81,6 +85,8 @@ export function FormularioAnuncio({ produtoId }: FormularioAnuncioProps) {
     setPreco("");
     setCondicao("");
     setDescricao("");
+    setCidade("");
+    setEstado("");
     setAceitaProposta(true);
     setFazEntrega(false);
     setAceitaTroca(false);
@@ -139,6 +145,22 @@ export function FormularioAnuncio({ produtoId }: FormularioAnuncioProps) {
     setFotos(fotos.filter((_, index) => index !== indexParaRemover));
   };
 
+  async function usarMinhaLocalizacao() {
+    setLocalizando(true);
+    try {
+      const endereco = await obterEnderecoAtual();
+      setCidade(endereco.cidade);
+      setEstado(endereco.estado);
+    } catch (e) {
+      Alert.alert(
+        "Localização",
+        e instanceof Error ? e.message : "Não foi possível localizar você.",
+      );
+    } finally {
+      setLocalizando(false);
+    }
+  }
+
   async function salvar() {
     const usuario = usuarioAtual();
     if (!usuario) {
@@ -156,6 +178,8 @@ export function FormularioAnuncio({ produtoId }: FormularioAnuncioProps) {
       return Alert.alert("Atenção", "Informe um preço válido.");
     if (!condicao)
       return Alert.alert("Atenção", "Escolha a condição do produto.");
+    if (!cidade.trim())
+      return Alert.alert("Atenção", "Informe a cidade do anúncio.");
 
     setSalvando(true);
     try {
@@ -193,7 +217,8 @@ export function FormularioAnuncio({ produtoId }: FormularioAnuncioProps) {
         preco: valor,
         condicao,
         descricao: descricao.trim(),
-        localizacao: localizacao.trim(),
+        cidade: cidade.trim(),
+        estado: estado.trim(),
         aceita_proposta: aceitaProposta,
         faz_entrega: fazEntrega,
         aceita_troca: aceitaTroca,
@@ -432,15 +457,44 @@ export function FormularioAnuncio({ produtoId }: FormularioAnuncioProps) {
                 Localização Aproximada
               </Text>
             </View>
-            <View className="bg-white rounded-xl px-4 py-3 border border-[#E8EEF5]">
-              <TextInput
-                className="text-sm text-[#111]"
-                placeholder="Ex: Centro, Surubim - PE"
-                placeholderTextColor="#A0AAB2"
-                value={localizacao}
-                onChangeText={setLocalizacao}
-                maxLength={120}
-              />
+            <TouchableOpacity
+              className="flex-row items-center justify-center bg-[#F2F5F9] rounded-xl py-3 mb-3"
+              onPress={usarMinhaLocalizacao}
+              disabled={localizando}
+            >
+              {localizando ? (
+                <ActivityIndicator color="#006D43" />
+              ) : (
+                <MaterialIcons name="my-location" size={18} color="#006D43" />
+              )}
+              <Text className="text-xs font-bold text-[#006D43] ml-2">
+                {localizando
+                  ? "Localizando..."
+                  : "Usar minha localização atual"}
+              </Text>
+            </TouchableOpacity>
+            <View className="flex-row">
+              <View className="flex-1 bg-white rounded-xl px-4 py-3 mr-3 border border-[#E8EEF5]">
+                <TextInput
+                  className="text-sm text-[#111]"
+                  placeholder="Cidade *"
+                  placeholderTextColor="#A0AAB2"
+                  value={cidade}
+                  onChangeText={setCidade}
+                  maxLength={55}
+                />
+              </View>
+              <View className="w-20 bg-white rounded-xl px-4 py-3 border border-[#E8EEF5]">
+                <TextInput
+                  className="text-sm text-[#111]"
+                  placeholder="UF"
+                  placeholderTextColor="#A0AAB2"
+                  value={estado}
+                  onChangeText={setEstado}
+                  autoCapitalize="characters"
+                  maxLength={2}
+                />
+              </View>
             </View>
             <View className="flex-row items-center mt-3 bg-[#EAF3EE] p-3 rounded-xl">
               <MaterialIcons

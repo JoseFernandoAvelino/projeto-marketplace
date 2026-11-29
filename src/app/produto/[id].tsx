@@ -25,6 +25,7 @@ import { ModalProposta } from "../../components/ModalProposta";
 import { VendedorCard } from "../../components/VendedorCard";
 import { api, urlDaImagem } from "../../lib/api";
 import { enviarProposta } from "../../lib/chat";
+import { abrirNoMapa } from "../../lib/localizacao";
 import { formatarPreco, Produto, tempoDesde } from "../../lib/produtos";
 import { usuarioAtual } from "../../lib/sessao";
 
@@ -215,15 +216,19 @@ export default function DetalhesProduto() {
             </Text>
           </View>
           <View className="flex-row items-center justify-between border-t border-[#F2F5F9] pt-4">
-            <View className="flex-row items-center flex-1">
+            <TouchableOpacity
+              className="flex-row items-center flex-1"
+              onPress={() => abrirNoMapa(produto.localizacao)}
+              disabled={!produto.localizacao}
+            >
               <MaterialIcons name="location-on" size={18} color="#00995D" />
               <Text
-                className="text-[11px] text-[#6D7A70] ml-1"
+                className="shrink text-[11px] text-[#6D7A70] ml-1"
                 numberOfLines={1}
               >
                 {produto.localizacao || "Local não informado"}
               </Text>
-            </View>
+            </TouchableOpacity>
             <View className="flex-row items-center flex-1 justify-end">
               <MaterialIcons name="local-shipping" size={18} color="#00995D" />
               <Text className="text-[11px] text-[#6D7A70] ml-1 text-right">
@@ -268,14 +273,24 @@ export default function DetalhesProduto() {
               Localização Aproximada
             </Text>
           </View>
-          <View className="w-full h-32 bg-[#E8EEF5] rounded-xl relative overflow-hidden mb-3 items-center justify-center">
+          <TouchableOpacity
+            className="w-full h-32 bg-[#E8EEF5] rounded-xl relative overflow-hidden mb-3 items-center justify-center"
+            onPress={() => abrirNoMapa(produto.localizacao)}
+            disabled={!produto.localizacao}
+            activeOpacity={0.8}
+          >
             <View className="bg-white flex-row items-center px-3 py-2 rounded-lg shadow-sm elevation-2">
               <MaterialIcons name="near-me" size={16} color="#006D43" />
               <Text className="text-[12px] font-bold text-[#111] ml-2">
-                {produto.localizacao || "Ponto Central (~500m)"}
+                {produto.localizacao || "Local não informado"}
               </Text>
             </View>
-          </View>
+            {produto.localizacao ? (
+              <Text className="text-[11px] font-bold text-[#0051D5] mt-3">
+                Toque para abrir no Maps ou Waze
+              </Text>
+            ) : null}
+          </TouchableOpacity>
           <Text className="text-[11px] text-[#A0AAB2] leading-tight">
             Recomendamos realizar a negociação em locais públicos e
             movimentados, para a sua segurança e comodidade.

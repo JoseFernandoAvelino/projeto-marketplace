@@ -17,6 +17,8 @@ class NovoProduto(BaseModel):
     faz_entrega: bool = False
     aceita_troca: bool = False
     localizacao: str = ""
+    cidade: str = Field("", max_length=55)
+    estado: str = Field("", max_length=2)
     imagens: list[str] = []
 
 
@@ -35,4 +37,6 @@ class EdicaoProduto(BaseModel):
     faz_entrega: bool | None = None
     aceita_troca: bool | None = None
     localizacao: str | None = None
+    cidade: str | None = Field(None, max_length=55)
+    estado: str | None = Field(None, max_length=2)
     imagens: list[str] | None = None

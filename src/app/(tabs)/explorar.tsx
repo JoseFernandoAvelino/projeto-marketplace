@@ -7,11 +7,14 @@ import { CabecalhoAba } from "../../components/CabecalhoAba";
 import { CategoriaQuadrado } from "../../components/CategoriaQuadrado";
 import { FiltroChip } from "../../components/FiltroChip";
 import { ListaProdutos } from "../../components/ListaProdutos";
+import { SeletorCidade } from "../../components/SeletorCidade";
 import { api } from "../../lib/api";
+import { useCidade } from "../../lib/cidade";
 import { CATEGORIAS, Produto } from "../../lib/produtos";
 
 export default function Explorar() {
-  const [localAtivo, setLocalAtivo] = useState(true);
+  const cidade = useCidade();
+  const [escolhendoCidade, setEscolhendoCidade] = useState(false);
   const [precoAtivo, setPrecoAtivo] = useState(false);
   const [condicaoAtiva, setCondicaoAtiva] = useState(false);
   const [entregaAtiva, setEntregaAtiva] = useState(false);
@@ -30,6 +33,7 @@ export default function Explorar() {
       const filtros = new URLSearchParams();
       if (termo.trim()) filtros.append("busca", termo.trim());
       if (cat) filtros.append("categoria", cat);
+      if (cidade) filtros.append("cidade", cidade);
       setProdutos(await api<Produto[]>(`/produtos?${filtros.toString()}`));
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Erro ao buscar os produtos.");
@@ -46,7 +50,7 @@ export default function Explorar() {
     useCallback(() => {
       const espera = setTimeout(() => buscarProdutos(busca, categoria), 400);
       return () => clearTimeout(espera);
-    }, [busca, categoria]),
+    }, [busca, categoria, cidade]),
   );
 
   return (
@@ -68,10 +72,10 @@ export default function Explorar() {
             contentContainerStyle={{ paddingHorizontal: 20 }}
           >
             <FiltroChip
-              titulo="Localização"
+              titulo={cidade || "Localização"}
               icone="location-on"
-              ativo={localAtivo}
-              onPress={() => setLocalAtivo(!localAtivo)}
+              ativo={cidade !== ""}
+              onPress={() => setEscolhendoCidade(true)}
             />
             <FiltroChip
               titulo="Preço"
@@ -117,7 +121,9 @@ export default function Explorar() {
         </View>
         <View className="px-5 mt-2">
           <Text className="text-sm font-black text-[#111] mb-4 uppercase tracking-wider">
-            {busca.trim() || categoria ? "Resultados" : "Todos os produtos"}
+            {busca.trim() || categoria || cidade
+              ? "Resultados"
+              : "Todos os produtos"}
           </Text>
           <ListaProdutos
             produtos={produtos}
@@ -127,6 +133,10 @@ export default function Explorar() {
           />
         </View>
       </ScrollView>
+      <SeletorCidade
+        visivel={escolhendoCidade}
+        onFechar={() => setEscolhendoCidade(false)}
+      />
     </SafeAreaView>
   );
 }

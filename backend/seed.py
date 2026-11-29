@@ -2,6 +2,7 @@ import bcrypt
 
 from app.db import executar
 from app.models import loja_model
+from app.use_cases.produtos import endereco
 
 senha = bcrypt.hashpw(b"123456", bcrypt.gensalt()).decode()
 
@@ -15,26 +16,30 @@ executar(
 
 produtos = [
     (2, "Smartphone Pro Max", "Aparelho com 128GB, bateria ótima.", "celulares", 2450, "Ótimo estado",
-     "Centro, Surubim - PE", "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&q=80"),
+     "Surubim", "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&q=80"),
     (2, "Cadeira Ergonômica", "Com apoio lombar e regulagem de altura.", "moveis", 680, "Usado",
-     "Caruaru - PE", "https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?w=400&q=80"),
+     "Caruaru", "https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?w=400&q=80"),
     (1, "Headphone ANC Bluetooth", "Cancelamento de ruído, 30h de bateria.", "celulares", 390, "Novo",
-     "Centro, Surubim - PE", "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=400&q=80"),
+     "Surubim", "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=400&q=80"),
     (2, "Bike Aro 29 Alumínio", "Quadro de alumínio, 21 marchas.", "esportes", 1550, "Ótimo estado",
-     "Surubim - PE", "https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=400&q=80"),
+     "Surubim", "https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=400&q=80"),
 ]
 
 loja = loja_model.criar("Loja Exemplo", "loja@app.com", senha, "11222333000181", "81900000000")
 produtos.append(
     (loja["id"], "Notebook 15 polegadas", "Produto com garantia da loja.", "celulares", 2890, "Novo",
-     "Centro, Surubim - PE", "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400&q=80"),
+     "Surubim", "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400&q=80"),
 )
 
-for vendedor, titulo, descricao, categoria, preco, condicao, local, imagem in produtos:
+for vendedor, titulo, descricao, categoria, preco, condicao, cidade, imagem in produtos:
+    local = endereco.completar({"cidade": cidade, "estado": "PE"})
     executar(
-        """INSERT INTO produtos (vendedor_id, titulo, descricao, categoria, preco, condicao, localizacao, imagens)
-           VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
-        (vendedor, titulo, descricao, categoria, preco, condicao, local, [imagem]),
+        """INSERT INTO produtos
+             (vendedor_id, titulo, descricao, categoria, preco, condicao,
+              localizacao, cidade, estado, imagens)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+        (vendedor, titulo, descricao, categoria, preco, condicao,
+         local["localizacao"], local["cidade"], local["estado"], [imagem]),
     )
 
 executar("INSERT INTO conversas (produto_id, comprador_id, vendedor_id) VALUES (1, 1, 2)")

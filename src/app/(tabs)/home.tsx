@@ -8,7 +8,9 @@ import { CabecalhoAba } from "../../components/CabecalhoAba";
 import { FiltroCategoria } from "../../components/FiltroCategoria";
 import { ListaProdutos } from "../../components/ListaProdutos";
 import { LojaAvatar } from "../../components/LojaAvatar";
+import { SeletorCidade } from "../../components/SeletorCidade";
 import { api } from "../../lib/api";
+import { useCidade } from "../../lib/cidade";
 import { Produto } from "../../lib/produtos";
 import { Loja } from "../../lib/vendedores";
 
@@ -19,6 +21,8 @@ export default function Home() {
   const [erro, setErro] = useState("");
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<"todos" | "destacados">("todos");
+  const cidade = useCidade();
+  const [escolhendoCidade, setEscolhendoCidade] = useState(false);
   const verDestacados = filtro === "destacados";
   const produtosVisiveis = verDestacados
     ? produtos.filter((produto) => produto.destacado)
@@ -28,7 +32,10 @@ export default function Home() {
     setCarregando(true);
     setErro("");
     try {
-      setProdutos(await api<Produto[]>("/produtos"));
+      const filtroDeCidade = cidade
+        ? `?cidade=${encodeURIComponent(cidade)}`
+        : "";
+      setProdutos(await api<Produto[]>(`/produtos${filtroDeCidade}`));
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Erro ao carregar os produtos.");
     } finally {
@@ -52,7 +59,7 @@ export default function Home() {
   useFocusEffect(
     useCallback(() => {
       carregarTudo();
-    }, []),
+    }, [cidade]),
   );
 
   function pesquisar() {
@@ -105,11 +112,15 @@ export default function Home() {
         {!verDestacados && (
           <>
             <View className="px-5 mb-8">
-              <View className="bg-[#EAF3EE] rounded-2xl p-3 relative overflow-hidden">
+              <TouchableOpacity
+                className="bg-[#EAF3EE] rounded-2xl p-3 relative overflow-hidden"
+                onPress={() => setEscolhendoCidade(true)}
+                activeOpacity={0.8}
+              >
                 <View className="flex-row items-center mb-2">
                   <MaterialIcons name="location-on" size={14} color="#00995D" />
                   <Text className="text-[10px] font-bold text-[#00995D] ml-1 tracking-widest uppercase">
-                    Cidade Surubim • PE
+                    {cidade || "Todas as cidades"} • Alterar
                   </Text>
                 </View>
                 <Text className="text-xl font-black text-[#00331D] mb-2 leading-tight">
@@ -125,7 +136,7 @@ export default function Home() {
                     color="#006D43"
                   />
                 </View>
-              </View>
+              </TouchableOpacity>
             </View>
             <View className="pl-5 mb-8">
               <Text className="text-lg font-bold text-[#111] mb-4">
@@ -176,8 +187,8 @@ export default function Home() {
             </Text>
             <Text className="text-xs text-[#6D7A70]">
               {verDestacados
-                ? "Produtos destacados pelos vendedores"
-                : "Os produtos mais novos da sua região"}
+                ? `Destaques ${cidade ? `em ${cidade}` : "de todas as cidades"}`
+                : `Os produtos mais novos ${cidade ? `de ${cidade}` : "de todas as cidades"}`}
             </Text>
           </View>
           <TouchableOpacity
@@ -197,16 +208,26 @@ export default function Home() {
             erro={erro}
             onTentarDeNovo={carregarTudo}
             vazioTitulo={
-              verDestacados ? "Nenhum anúncio em destaque" : undefined
+              verDestacados
+                ? "Nenhum anúncio em destaque"
+                : cidade
+                  ? "Nenhum anúncio nesta cidade"
+                  : undefined
             }
             vazioTexto={
               verDestacados
                 ? "Destaque um anúncio seu pela aba Perfil."
-                : undefined
+                : cidade
+                  ? "Toque na localização para escolher outra cidade."
+                  : undefined
             }
           />
         </View>
       </ScrollView>
+      <SeletorCidade
+        visivel={escolhendoCidade}
+        onFechar={() => setEscolhendoCidade(false)}
+      />
     </SafeAreaView>
   );
 }

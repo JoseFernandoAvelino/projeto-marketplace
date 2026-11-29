@@ -7,8 +7,18 @@ router = APIRouter(tags=["Produtos"])
 
 
 @router.get("/produtos")
-def listar_produtos(busca: str | None = None, categoria: str | None = None, vendedor_id: int | None = None):
-    return produtos.explorar_produtos.executar(busca, categoria, vendedor_id)
+def listar_produtos(
+    busca: str | None = None,
+    categoria: str | None = None,
+    vendedor_id: int | None = None,
+    cidade: str | None = None,
+):
+    return produtos.explorar_produtos.executar(busca, categoria, vendedor_id, cidade)
+
+
+@router.get("/cidades")
+def listar_cidades():
+    return produtos.listar_cidades.executar()
 
 
 @router.get("/produtos/{produto_id}")

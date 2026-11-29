@@ -27,6 +27,8 @@ CREATE TABLE produtos (
   faz_entrega      BOOLEAN       NOT NULL DEFAULT FALSE,
   aceita_troca     BOOLEAN       NOT NULL DEFAULT FALSE,
   localizacao      VARCHAR(120)  NOT NULL DEFAULT '',
+  cidade           VARCHAR(55)   NOT NULL DEFAULT '',
+  estado           VARCHAR(2)    NOT NULL DEFAULT '',
   imagens          TEXT[]        NOT NULL DEFAULT '{}',
   pausado          BOOLEAN       NOT NULL DEFAULT FALSE,
   criado_em        TIMESTAMP     NOT NULL DEFAULT NOW()
