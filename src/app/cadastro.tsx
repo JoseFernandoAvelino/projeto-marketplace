@@ -12,30 +12,49 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Botao } from "../components/Botao";
 import { CabecalhoAuth } from "../components/CabecalhoAuth";
 import { Input } from "../components/Input";
+import { SeletorTipoConta, TipoConta } from "../components/SeletorTipoConta";
 import { api } from "../lib/api";
 
 export default function Cadastro() {
+  const [tipo, setTipo] = useState<TipoConta>("cliente");
   const [nome, setNome] = useState("");
   const [cpf, setCpf] = useState("");
+  const [cnpj, setCnpj] = useState("");
+  const [telefone, setTelefone] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
   const [erro, setErro] = useState("");
   const [sucesso, setSucesso] = useState("");
   const [carregando, setCarregando] = useState(false);
+  const ehLoja = tipo === "loja";
+
+  function trocarTipo(novoTipo: TipoConta) {
+    setTipo(novoTipo);
+    setErro("");
+    setSucesso("");
+  }
 
   async function lidarComCadastro() {
     setErro("");
     setSucesso("");
-    if (!nome.trim() || !cpf.trim() || !email.trim() || !senha) {
+    const documento = ehLoja ? cnpj : cpf;
+    if (
+      !nome.trim() ||
+      !documento.trim() ||
+      (ehLoja && !telefone.trim()) ||
+      !email.trim() ||
+      !senha
+    ) {
       return setErro("Preencha todos os campos.");
     }
     if (senha !== confirmarSenha) return setErro("As senhas não coincidem.");
     setCarregando(true);
     try {
-      await api("/usuarios", {
+      const dados = { nome: nome.trim(), email: email.trim(), senha };
+      await api(ehLoja ? "/lojas" : "/usuarios", {
         metodo: "POST",
-        corpo: { nome: nome.trim(), cpf, email: email.trim(), senha },
+        corpo: ehLoja ? { ...dados, cnpj, telefone } : { ...dados, cpf },
       });
       setSucesso("Cadastro realizado! Redirecionando...");
       setTimeout(() => router.replace("/"), 1200);
@@ -62,36 +81,70 @@ export default function Cadastro() {
             alignItems: "center",
           }}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
         >
           <CabecalhoAuth
-            icone="person-add-alt-1"
-            titulo="Criar Conta"
+            icone={ehLoja ? "add-business" : "person-add-alt-1"}
+            titulo={ehLoja ? "Cadastrar Loja" : "Criar Conta"}
             subtitulo={
-              "Junte-se à nossa comunidade e comece\na comprar e vender hoje mesmo."
+              ehLoja
+                ? "Divulgue sua loja e venda para\ncompradores da sua cidade."
+                : "Junte-se à nossa comunidade e comece\na comprar e vender hoje mesmo."
             }
           />
           <View className="w-full bg-white rounded-2xl p-6 shadow-sm elevation-2">
+            <SeletorTipoConta tipo={tipo} onTrocar={trocarTipo} />
             <Text className="text-xs font-bold text-[#555] mb-2">
-              Nome completo
+              {ehLoja ? "Nome da loja" : "Nome completo"}
             </Text>
             <Input
-              icone="person-outline"
-              placeholder="Seu nome"
+              icone={ehLoja ? "storefront" : "person-outline"}
+              placeholder={ehLoja ? "Nome fantasia da loja" : "Seu nome"}
               value={nome}
               onChangeText={setNome}
               autoCapitalize="words"
+              maxLength={100}
             />
             <Text className="text-xs font-bold text-[#555] mb-2 -mt-1">
-              CPF
+              {ehLoja ? "CNPJ" : "CPF"}
             </Text>
-            <Input
-              icone="badge"
-              placeholder="000.000.000-00"
-              value={cpf}
-              onChangeText={setCpf}
-              keyboardType="numeric"
-              maxLength={14}
-            />
+            {ehLoja ? (
+              <Input
+                key="cnpj"
+                icone="business"
+                placeholder="00.000.000/0000-00"
+                value={cnpj}
+                onChangeText={setCnpj}
+                autoCapitalize="characters"
+                autoCorrect={false}
+                maxLength={18}
+              />
+            ) : (
+              <Input
+                key="cpf"
+                icone="badge"
+                placeholder="000.000.000-00"
+                value={cpf}
+                onChangeText={setCpf}
+                keyboardType="numeric"
+                maxLength={14}
+              />
+            )}
+            {ehLoja && (
+              <>
+                <Text className="text-xs font-bold text-[#555] mb-2 -mt-1">
+                  Telefone com DDD
+                </Text>
+                <Input
+                  icone="phone"
+                  placeholder="(81) 99999-9999"
+                  value={telefone}
+                  onChangeText={setTelefone}
+                  keyboardType="phone-pad"
+                  maxLength={15}
+                />
+              </>
+            )}
             <Text className="text-xs font-bold text-[#555] mb-2 -mt-1">
               E-mail
             </Text>
@@ -134,7 +187,13 @@ export default function Cadastro() {
               </Text>
             ) : null}
             <Botao
-              titulo={carregando ? "Cadastrando..." : "Cadastrar"}
+              titulo={
+                carregando
+                  ? "Cadastrando..."
+                  : ehLoja
+                    ? "Cadastrar Loja"
+                    : "Cadastrar"
+              }
               icone="check"
               onPress={lidarComCadastro}
               disabled={carregando}

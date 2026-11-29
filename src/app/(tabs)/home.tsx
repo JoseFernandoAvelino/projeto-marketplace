@@ -7,10 +7,13 @@ import { BarraBusca } from "../../components/BarraBusca";
 import { CabecalhoAba } from "../../components/CabecalhoAba";
 import { FiltroCategoria } from "../../components/FiltroCategoria";
 import { ListaProdutos } from "../../components/ListaProdutos";
+import { LojaAvatar } from "../../components/LojaAvatar";
 import { api } from "../../lib/api";
 import { Produto } from "../../lib/produtos";
+import { Loja } from "../../lib/vendedores";
 
 export default function Home() {
+  const [lojas, setLojas] = useState<Loja[]>([]);
   const [produtos, setProdutos] = useState<Produto[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
@@ -28,9 +31,23 @@ export default function Home() {
     }
   }
 
+  async function carregarLojas() {
+    try {
+      setLojas(await api<Loja[]>("/lojas"));
+    } catch {
+      // A falha de conexão já é avisada na lista de produtos.
+      setLojas([]);
+    }
+  }
+
+  function carregarTudo() {
+    carregarProdutos();
+    carregarLojas();
+  }
+
   useFocusEffect(
     useCallback(() => {
-      carregarProdutos();
+      carregarTudo();
     }, []),
   );
 
@@ -100,29 +117,41 @@ export default function Home() {
           <Text className="text-lg font-bold text-[#111] mb-4">
             Vendedores Locais Verificados
           </Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            {[1, 2, 3, 4, 5].map((item) => (
-              <View key={item} className="items-center mr-4">
-                <View className="w-16 h-16 bg-[#E8EEF5] rounded-full items-center justify-center border-[3px] border-[#00995D] relative mb-1.5">
-                  <MaterialIcons name="storefront" size={28} color="#006D43" />
-                  <View className="absolute bottom-0 right-0 bg-[#00995D] rounded-full p-[2px] border-2 border-white">
-                    <MaterialIcons name="check" size={12} color="#FFF" />
-                  </View>
+          {lojas.length === 0 ? (
+            <Text className="text-xs text-[#6D7A70] pr-5">
+              Nenhuma loja cadastrada ainda.
+            </Text>
+          ) : (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              {lojas.slice(0, 8).map((loja) => (
+                <LojaAvatar
+                  key={loja.id}
+                  nome={loja.nome}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/vendedor/[id]",
+                      params: { id: String(loja.id) },
+                    })
+                  }
+                />
+              ))}
+              <TouchableOpacity
+                className="items-center mr-5 px-2"
+                onPress={() => router.push("/lojas")}
+              >
+                <View className="w-16 h-16 bg-[#F2F5F9] rounded-full items-center justify-center mb-1.5">
+                  <MaterialIcons
+                    name="arrow-forward"
+                    size={24}
+                    color="#6D7A70"
+                  />
                 </View>
-                <Text className="text-[11px] font-bold text-[#111]">
-                  Loja {item}
+                <Text className="text-[11px] font-bold text-[#6D7A70]">
+                  Ver mais
                 </Text>
-              </View>
-            ))}
-            <View className="items-center justify-center mr-5 px-2">
-              <View className="w-16 h-16 bg-[#F2F5F9] rounded-full items-center justify-center mb-1.5">
-                <MaterialIcons name="arrow-forward" size={24} color="#6D7A70" />
-              </View>
-              <Text className="text-[11px] font-bold text-[#6D7A70]">
-                Ver mais
-              </Text>
-            </View>
-          </ScrollView>
+              </TouchableOpacity>
+            </ScrollView>
+          )}
         </View>
         <View className="px-5 flex-row justify-between items-end mb-4">
           <View>
@@ -148,7 +177,7 @@ export default function Home() {
             produtos={produtos}
             carregando={carregando}
             erro={erro}
-            onTentarDeNovo={carregarProdutos}
+            onTentarDeNovo={carregarTudo}
           />
         </View>
       </ScrollView>

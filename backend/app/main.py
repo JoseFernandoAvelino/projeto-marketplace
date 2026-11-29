@@ -4,7 +4,14 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.exceptions import DadosInvalidos, ErroDeNegocio, NaoAutenticado, NaoEncontrado, SemPermissao
-from app.routes import conversa_routes, foto_routes, produto_routes, proposta_routes, usuario_routes
+from app.routes import (
+    conversa_routes,
+    foto_routes,
+    loja_routes,
+    produto_routes,
+    proposta_routes,
+    usuario_routes,
+)
 
 STATUS_DOS_ERROS = {
     DadosInvalidos: 400,
@@ -40,6 +47,7 @@ def inicio():
 
 
 app.include_router(usuario_routes.router)
+app.include_router(loja_routes.router)
 app.include_router(produto_routes.router)
 app.include_router(foto_routes.router)
 app.include_router(conversa_routes.router)

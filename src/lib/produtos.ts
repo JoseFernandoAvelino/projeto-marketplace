@@ -4,6 +4,7 @@ export interface Produto {
   id: number;
   vendedor_id: number;
   vendedor_nome?: string;
+  vendedor_eh_loja?: boolean;
   titulo: string;
   descricao: string;
   categoria: string;

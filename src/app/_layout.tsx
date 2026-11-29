@@ -8,6 +8,8 @@ export default function RootLayout() {
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="produto/[id]" />
       <Stack.Screen name="editar/[id]" />
+      <Stack.Screen name="lojas" />
+      <Stack.Screen name="vendedor/[id]" />
     </Stack>
   );
 }

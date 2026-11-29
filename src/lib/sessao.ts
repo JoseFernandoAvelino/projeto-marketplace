@@ -2,6 +2,8 @@ export interface Usuario {
   id: number;
   nome: string;
   email: string;
+  tipo?: "cliente" | "loja";
+  telefone?: string | null;
 }
 
 let usuarioLogado: Usuario | null = null;

@@ -10,4 +10,4 @@ def executar(email, senha):
     if not usuario or not bcrypt.checkpw(senha.encode(), usuario["senha"].encode()):
         raise NaoAutenticado("E-mail ou senha incorretos.")
 
-    return {"id": usuario["id"], "nome": usuario["nome"], "email": usuario["email"]}
+    return {campo: usuario[campo] for campo in ("id", "nome", "email", "tipo", "telefone")}

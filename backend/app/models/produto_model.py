@@ -1,9 +1,11 @@
 from app.db import executar, executar_um
 
 SELECT_PRODUTO = """
-    SELECT produtos.*, usuarios.nome AS vendedor_nome
+    SELECT produtos.*, usuarios.nome AS vendedor_nome,
+           lojas.usuario_id IS NOT NULL AS vendedor_eh_loja
     FROM produtos
     JOIN usuarios ON usuarios.id = produtos.vendedor_id
+    LEFT JOIN lojas ON lojas.usuario_id = usuarios.id
 """
 
 

@@ -1,12 +1,18 @@
-DROP TABLE IF EXISTS mensagens, propostas, conversas, produtos, usuarios CASCADE;
+DROP TABLE IF EXISTS mensagens, propostas, conversas, produtos, lojas, usuarios CASCADE;
 
 CREATE TABLE usuarios (
   id         SERIAL PRIMARY KEY,
   nome       VARCHAR(100) NOT NULL,
-  cpf        VARCHAR(11)  NOT NULL UNIQUE,
+  cpf        VARCHAR(11)  UNIQUE,  -- vazio nas contas de loja
   email      VARCHAR(150) NOT NULL UNIQUE,
-  senha      TEXT         NOT NULL,  
+  senha      TEXT         NOT NULL,
   criado_em  TIMESTAMP    NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE lojas (
+  usuario_id  INTEGER     PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
+  cnpj        VARCHAR(14) NOT NULL UNIQUE,
+  telefone    VARCHAR(11) NOT NULL
 );
 
 CREATE TABLE produtos (

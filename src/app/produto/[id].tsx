@@ -166,7 +166,16 @@ export default function DetalhesProduto() {
             </View>
           </View>
         </View>
-        <VendedorCard nome={produto.vendedor_nome} />
+        <VendedorCard
+          nome={produto.vendedor_nome}
+          ehLoja={produto.vendedor_eh_loja}
+          onPress={() =>
+            router.push({
+              pathname: "/vendedor/[id]",
+              params: { id: String(produto.vendedor_id) },
+            })
+          }
+        />
         <View className="bg-white rounded-2xl mx-5 mt-4 p-5 shadow-sm elevation-1">
           <Text className="text-base font-bold text-[#111] mb-2">
             Descrição

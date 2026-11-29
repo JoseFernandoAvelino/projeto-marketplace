@@ -20,6 +20,7 @@ import { sair, usuarioAtual } from "../../lib/sessao";
 
 export default function Perfil() {
   const usuario = usuarioAtual();
+  const ehLoja = usuario?.tipo === "loja";
   const [anuncios, setAnuncios] = useState<Produto[]>([]);
   const [carregando, setCarregando] = useState(true);
 
@@ -97,7 +98,11 @@ export default function Perfil() {
         <View className="items-center mt-2 px-5">
           <View className="relative">
             <View className="w-24 h-24 rounded-full bg-[#E8EEF5] items-center justify-center border-4 border-white shadow-sm elevation-2">
-              <MaterialIcons name="person" size={48} color="#A0AAB2" />
+              <MaterialIcons
+                name={ehLoja ? "storefront" : "person"}
+                size={48}
+                color={ehLoja ? "#006D43" : "#A0AAB2"}
+              />
             </View>
             <TouchableOpacity className="absolute top-0 right-0 bg-white p-1.5 rounded-full shadow-sm elevation-1">
               <MaterialIcons name="photo-camera" size={14} color="#0051D5" />
@@ -113,7 +118,7 @@ export default function Perfil() {
             <View className="flex-row items-center bg-[#EAF3EE] px-2 py-0.5 rounded-full ml-2">
               <MaterialIcons name="security" size={10} color="#00995D" />
               <Text className="text-[9px] font-bold text-[#00995D] ml-1">
-                Verificado
+                {ehLoja ? "Loja Verificada" : "Verificado"}
               </Text>
             </View>
           </View>

@@ -9,9 +9,18 @@ interface ListaProdutosProps {
   carregando: boolean;
   erro: string;
   onTentarDeNovo: () => void;
+  vazioTitulo?: string;
+  vazioTexto?: string;
 }
 
-export function ListaProdutos({ produtos, carregando, erro, onTentarDeNovo }: ListaProdutosProps) {
+export function ListaProdutos({
+  produtos,
+  carregando,
+  erro,
+  onTentarDeNovo,
+  vazioTitulo = "Nenhum produto encontrado",
+  vazioTexto = "Tente pesquisar outro termo ou categoria.",
+}: ListaProdutosProps) {
   if (carregando) {
     return (
       <View className="items-center justify-center py-10">
@@ -37,10 +46,10 @@ export function ListaProdutos({ produtos, carregando, erro, onTentarDeNovo }: Li
       <View className="items-center justify-center min-h-[150px]">
         <MaterialIcons name="search-off" size={48} color="#A0AAB2" />
         <Text className="text-sm font-bold text-[#6D7A70] mt-2 text-center">
-          Nenhum produto encontrado
+          {vazioTitulo}
         </Text>
         <Text className="text-xs text-[#A0AAB2] mt-1 text-center">
-          Tente pesquisar outro termo ou categoria.
+          {vazioTexto}
         </Text>
       </View>
     );

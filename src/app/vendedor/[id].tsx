@@ -1,0 +1,138 @@
+import { MaterialIcons } from "@expo/vector-icons";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  Linking,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { CabecalhoTela } from "../../components/CabecalhoTela";
+import { ListaProdutos } from "../../components/ListaProdutos";
+import { api } from "../../lib/api";
+import { Produto } from "../../lib/produtos";
+import { formatarTelefone, mesDeCadastro, Vendedor } from "../../lib/vendedores";
+
+export default function PerfilVendedor() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const [vendedor, setVendedor] = useState<Vendedor | null>(null);
+  const [produtos, setProdutos] = useState<Produto[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState("");
+
+  async function carregar() {
+    setCarregando(true);
+    setErro("");
+    try {
+      const [dados, anuncios] = await Promise.all([
+        api<Vendedor>(`/usuarios/${id}`),
+        api<Produto[]>(`/produtos?vendedor_id=${id}`),
+      ]);
+      setVendedor(dados);
+      setProdutos(anuncios);
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : "Erro ao carregar o perfil.");
+    } finally {
+      setCarregando(false);
+    }
+  }
+
+  useFocusEffect(
+    useCallback(() => {
+      carregar();
+    }, [id]),
+  );
+
+  const ehLoja = vendedor?.tipo === "loja";
+
+  function ligar(telefone: string) {
+    Linking.openURL(`tel:${telefone}`).catch(() =>
+      Alert.alert("Erro", "Não foi possível abrir o telefone."),
+    );
+  }
+
+  return (
+    <SafeAreaView className="flex-1 bg-[#F7F8FC]" edges={["top"]}>
+      <CabecalhoTela titulo={ehLoja ? "Loja" : "Perfil do Vendedor"} />
+      {!vendedor ? (
+        <View className="flex-1 items-center justify-center px-8">
+          {erro ? (
+            <>
+              <MaterialIcons name="error-outline" size={40} color="#A0AAB2" />
+              <Text className="text-sm text-[#6D7A70] text-center mt-2">
+                {erro}
+              </Text>
+              <TouchableOpacity
+                onPress={carregar}
+                className="mt-3 px-4 py-2 bg-[#E8EEF5] rounded-full"
+              >
+                <Text className="text-xs font-bold text-[#006D43]">
+                  Tentar de novo
+                </Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            <ActivityIndicator size="large" color="#006D43" />
+          )}
+        </View>
+      ) : (
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 40 }}
+        >
+          <View className="items-center bg-white rounded-b-3xl px-5 pt-6 pb-6 shadow-sm elevation-1">
+            <View className="w-24 h-24 rounded-full bg-[#E8EEF5] items-center justify-center">
+              <MaterialIcons
+                name={ehLoja ? "storefront" : "person"}
+                size={48}
+                color={ehLoja ? "#006D43" : "#A0AAB2"}
+              />
+            </View>
+            <Text className="text-xl font-black text-[#111] mt-3 text-center">
+              {vendedor.nome}
+            </Text>
+            {ehLoja && (
+              <View className="flex-row items-center bg-[#EAF3EE] px-2 py-1 rounded-full mt-2">
+                <MaterialIcons name="verified" size={12} color="#00995D" />
+                <Text className="text-[10px] font-bold text-[#00995D] ml-1">
+                  Loja Verificada
+                </Text>
+              </View>
+            )}
+            <Text className="text-[11px] text-[#6D7A70] mt-2">
+              No app desde {mesDeCadastro(vendedor.criado_em)}
+            </Text>
+            {ehLoja && vendedor.telefone ? (
+              <TouchableOpacity
+                className="flex-row items-center bg-[#006D43] rounded-full px-5 py-3 mt-4"
+                onPress={() => ligar(vendedor.telefone!)}
+              >
+                <MaterialIcons name="phone" size={16} color="#FFF" />
+                <Text className="text-white text-sm font-bold ml-2">
+                  {formatarTelefone(vendedor.telefone)}
+                </Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+          <View className="px-5 mt-6">
+            <Text className="text-lg font-bold text-[#111] mb-4">
+              Produtos disponíveis ({produtos.length})
+            </Text>
+            <ListaProdutos
+              produtos={produtos}
+              carregando={carregando}
+              erro={erro}
+              onTentarDeNovo={carregar}
+              vazioTitulo="Nenhum produto disponível"
+              vazioTexto="Este vendedor ainda não publicou anúncios."
+            />
+          </View>
+        </ScrollView>
+      )}
+    </SafeAreaView>
+  );
+}
