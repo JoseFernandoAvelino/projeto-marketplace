@@ -3,6 +3,7 @@ import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Dimensions,
   FlatList,
   Image,
@@ -20,8 +21,10 @@ import {
 import { BarraAcaoProduto } from "../../components/BarraAcaoProduto";
 import { Botao } from "../../components/Botao";
 import { CabecalhoTela } from "../../components/CabecalhoTela";
+import { ModalProposta } from "../../components/ModalProposta";
 import { VendedorCard } from "../../components/VendedorCard";
 import { api } from "../../lib/api";
+import { enviarProposta } from "../../lib/chat";
 import { formatarPreco, Produto, tempoDesde } from "../../lib/produtos";
 import { usuarioAtual } from "../../lib/sessao";
 
@@ -31,6 +34,8 @@ export default function DetalhesProduto() {
   const [produto, setProduto] = useState<Produto | null>(null);
   const [erro, setErro] = useState("");
   const [fotoAtiva, setFotoAtiva] = useState(0);
+  const [propostaAberta, setPropostaAberta] = useState(false);
+  const [abrindoChat, setAbrindoChat] = useState(false);
   const larguraEcra = Dimensions.get("window").width;
   const aoMudarFoto = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const slide = Math.ceil(event.nativeEvent.contentOffset.x / larguraEcra);
@@ -73,6 +78,47 @@ export default function DetalhesProduto() {
   }
 
   const ehDono = usuarioAtual()?.id === produto.vendedor_id;
+
+  async function irParaConversa(
+    buscarConversaId: (usuarioId: number) => Promise<number>,
+  ) {
+    const usuario = usuarioAtual();
+    if (!usuario) return router.replace("/");
+
+    setAbrindoChat(true);
+    try {
+      const conversaId = await buscarConversaId(usuario.id);
+      router.push({
+        pathname: "/mensagem/[id]",
+        params: { id: String(conversaId) },
+      });
+    } catch (e) {
+      Alert.alert(
+        "Erro",
+        e instanceof Error ? e.message : "Não foi possível abrir a conversa.",
+      );
+    } finally {
+      setAbrindoChat(false);
+    }
+  }
+
+  function enviarMensagem() {
+    irParaConversa(async (usuarioId) => {
+      const conversa = await api<{ id: number }>("/conversas", {
+        metodo: "POST",
+        corpo: { usuario_id: usuarioId, produto_id: Number(id) },
+      });
+      return conversa.id;
+    });
+  }
+
+  function propor(valor: number) {
+    setPropostaAberta(false);
+    irParaConversa(async (usuarioId) => {
+      const proposta = await enviarProposta(usuarioId, Number(id), valor);
+      return proposta.conversa_id;
+    });
+  }
 
   return (
     <SafeAreaView className="flex-1 bg-[#F7F8FC]" edges={["top"]}>
@@ -254,8 +300,23 @@ export default function DetalhesProduto() {
           />
         </View>
       ) : (
-        <BarraAcaoProduto />
+        <BarraAcaoProduto
+          onProposta={
+            produto.aceita_proposta
+              ? () => setPropostaAberta(true)
+              : undefined
+          }
+          onMensagem={enviarMensagem}
+          ocupado={abrindoChat}
+        />
       )}
+      <ModalProposta
+        visivel={propostaAberta}
+        preco={produto.preco}
+        enviando={abrindoChat}
+        onCancelar={() => setPropostaAberta(false)}
+        onEnviar={propor}
+      />
     </SafeAreaView>
   );
 }

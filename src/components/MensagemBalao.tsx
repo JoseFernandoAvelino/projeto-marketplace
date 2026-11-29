@@ -1,18 +1,19 @@
-import { MaterialIcons } from "@expo/vector-icons";
-import { Text, View } from "react-native";
+import { Image, Text, TouchableOpacity, View } from "react-native";
 
 interface MensagemBalaoProps {
   texto: string;
   hora: string;
   enviada?: boolean;
-  temAnexo?: boolean;
+  imagem?: string;
+  onAbrirImagem?: () => void;
 }
 
 export function MensagemBalao({
   texto,
   hora,
   enviada,
-  temAnexo,
+  imagem,
+  onAbrirImagem,
 }: MensagemBalaoProps) {
   const alinhamento = enviada
     ? "self-end bg-[#006D43] rounded-tl-2xl rounded-bl-2xl rounded-br-2xl"
@@ -22,24 +23,21 @@ export function MensagemBalao({
 
   return (
     <View className={`max-w-[80%] p-3 mb-3 mx-4 ${alinhamento}`}>
-      <Text className={`text-[13px] leading-relaxed ${corTexto}`}>{texto}</Text>
-
-      {temAnexo && (
-        <View className="w-full h-32 bg-[#F2F5F9] rounded-xl mt-2 items-center justify-center relative">
-          <MaterialIcons name="image" size={32} color="#A0AAB2" />
-          <View className="absolute bottom-2 right-2 bg-white/90 px-2 py-1 rounded flex-row items-center">
-            <MaterialIcons name="photo-camera" size={10} color="#111" />
-            <Text className="text-[9px] font-bold text-[#111] ml-1">
-              Foto real
-            </Text>
-          </View>
-        </View>
+      {imagem ? (
+        <TouchableOpacity onPress={onAbrirImagem} activeOpacity={0.85}>
+          <Image
+            source={{ uri: imagem }}
+            style={{ width: 210, height: 210, borderRadius: 12 }}
+            resizeMode="cover"
+          />
+        </TouchableOpacity>
+      ) : (
+        <Text className={`text-[13px] leading-relaxed ${corTexto}`}>
+          {texto}
+        </Text>
       )}
 
-      <View className="flex-row items-center justify-end mt-1">
-        <Text className={`text-[10px] ${corHora} mr-1`}>{hora}</Text>
-        {enviada && <MaterialIcons name="done-all" size={14} color="#A3E0B5" />}
-      </View>
+      <Text className={`text-[10px] self-end mt-1 ${corHora}`}>{hora}</Text>
     </View>
   );
 }

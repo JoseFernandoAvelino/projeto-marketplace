@@ -52,7 +52,7 @@ export default function DestacarAnuncio() {
         corpo: { usuario_id: usuario.id },
       });
       Alert.alert(
-        "Pagamento simulado aprovado",
+        "Pagamento aprovado",
         `Seu anúncio ficará em destaque por ${plano?.duracao}.`,
       );
       router.back();

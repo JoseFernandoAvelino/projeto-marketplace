@@ -57,7 +57,7 @@ export default function PerfilVendedor() {
 
   return (
     <SafeAreaView className="flex-1 bg-[#F7F8FC]" edges={["top"]}>
-      <CabecalhoTela titulo={ehLoja ? "Loja" : "Perfil do Vendedor"} />
+      <CabecalhoTela titulo={ehLoja ? "Loja" : "Perfil"} />
       {!vendedor ? (
         <View className="flex-1 items-center justify-center px-8">
           {erro ? (

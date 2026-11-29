@@ -18,7 +18,7 @@ Este app funciona como uma vitrine digital completa e conectada a um banco de da
 - **Vitrine de produtos** (abas _Início_ / _Explorar_), listando os itens mais recentes da comunidade com preços e condições.
 - **Anunciar, Editar e Excluir produtos**, permitindo que o usuário tire fotos na hora ou escolha da galeria.
 - **Carrossel de Imagens**, com navegação fluida em anúncios com múltiplas fotos.
-- **Mensagens**, para conversar sobre negociações e enviar propostas.
+- **Chat entre usuários e lojas**, com mensagens, fotos da câmera ou galeria, aviso de mensagens não lidas e propostas que o vendedor pode aceitar ou recusar.
 - **Perfil**, com os dados do usuário e acesso rápido à edição dos seus anúncios ativos.
 
 ---

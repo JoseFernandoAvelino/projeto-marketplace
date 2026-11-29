@@ -1,4 +1,4 @@
-DROP TABLE IF EXISTS mensagens, propostas, conversas, destaques, produtos, lojas, usuarios CASCADE;
+DROP TABLE IF EXISTS leituras, mensagens, propostas, conversas, destaques, produtos, lojas, usuarios CASCADE;
 
 CREATE TABLE usuarios (
   id         SERIAL PRIMARY KEY,
@@ -64,5 +64,13 @@ CREATE TABLE mensagens (
   texto         TEXT        NOT NULL,
   tipo          VARCHAR(10) NOT NULL DEFAULT 'texto',  
   proposta_id   INTEGER     REFERENCES propostas(id) ON DELETE CASCADE,
+  imagem_url    TEXT        NOT NULL DEFAULT '',
   criado_em     TIMESTAMP   NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE leituras (
+  conversa_id         INTEGER NOT NULL REFERENCES conversas(id) ON DELETE CASCADE,
+  usuario_id          INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  ultima_mensagem_id  INTEGER NOT NULL,
+  PRIMARY KEY (conversa_id, usuario_id)
 );

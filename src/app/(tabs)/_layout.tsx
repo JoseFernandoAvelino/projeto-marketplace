@@ -1,10 +1,32 @@
 import { MaterialIcons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { listarConversas } from "../../lib/chat";
+import { usuarioAtual } from "../../lib/sessao";
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
+  const [naoLidas, setNaoLidas] = useState(0);
+
+  useEffect(() => {
+    function contar() {
+      const usuario = usuarioAtual();
+      if (!usuario) return;
+      listarConversas(usuario.id)
+        .then((conversas) =>
+          setNaoLidas(
+            conversas.reduce((total, c) => total + c.nao_lidas, 0),
+          ),
+        )
+        .catch(() => setNaoLidas(0));
+    }
+    contar();
+    const temporizador = setInterval(contar, 5000);
+    return () => clearInterval(temporizador);
+  }, []);
+
   return (
     <Tabs
       screenOptions={{
@@ -65,6 +87,8 @@ export default function TabsLayout() {
         name="mensagens"
         options={{
           title: "Conversas",
+          tabBarBadge: naoLidas > 0 ? naoLidas : undefined,
+          tabBarBadgeStyle: { backgroundColor: "#00995D", color: "#FFF" },
           tabBarIcon: ({ color }) => (
             <MaterialIcons name="chat-bubble-outline" size={24} color={color} />
           ),

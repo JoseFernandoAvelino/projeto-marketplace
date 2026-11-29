@@ -1,9 +1,11 @@
-from app.exceptions import NaoEncontrado
-from app.models import conversa_model, mensagem_model
+from app.exceptions import DadosInvalidos
+from app.models import mensagem_model
+from app.use_cases.conversas import conversa_do_participante
 
 
 def executar(conversa_id, usuario_id, texto):
-    if not conversa_model.buscar_por_id(conversa_id):
-        raise NaoEncontrado("Conversa não encontrada.")
+    conversa_do_participante.buscar(conversa_id, usuario_id)
+    if not texto.strip():
+        raise DadosInvalidos("Escreva uma mensagem.")
 
-    return mensagem_model.criar(conversa_id, usuario_id, texto)
+    return mensagem_model.criar(conversa_id, usuario_id, texto.strip())

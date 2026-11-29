@@ -12,6 +12,8 @@ def executar(usuario_id, produto_id, valor):
         raise DadosInvalidos("Este anúncio não aceita propostas.")
 
     conversa = iniciar_conversa.executar(produto_id, usuario_id)
+    if proposta_model.buscar_pendente(conversa["id"]):
+        raise DadosInvalidos("Já existe uma proposta aguardando resposta.")
 
     proposta = proposta_model.criar(conversa["id"], valor)
     mensagem_model.criar_proposta(

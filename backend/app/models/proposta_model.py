@@ -8,6 +8,13 @@ def criar(conversa_id, valor):
     )
 
 
+def buscar_pendente(conversa_id):
+    return executar_um(
+        "SELECT * FROM propostas WHERE conversa_id = %s AND status = 'pendente' LIMIT 1",
+        (conversa_id,),
+    )
+
+
 def buscar_com_vendedor(proposta_id):
     return executar_um(
         """SELECT propostas.*, conversas.vendedor_id
