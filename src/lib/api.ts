@@ -1,5 +1,8 @@
 import Constants from "expo-constants";
-const ENDERECO_FIXO = "";
+const ENDERECO_FIXO = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(
+  /\/+$/,
+  "",
+);
 
 function descobrirEndereco() {
   if (ENDERECO_FIXO) return ENDERECO_FIXO;
@@ -29,7 +32,9 @@ export async function api<T = any>(caminho: string, opcoes: Opcoes = {}): Promis
     });
   } catch {
     throw new Error(
-      `Não foi possível conectar à API (${API_URL}). Confira se o backend está rodando e se o celular está no mesmo Wi-Fi.`
+      ENDERECO_FIXO
+        ? "Não foi possível conectar ao servidor. Confira sua internet e tente novamente."
+        : `Não foi possível conectar à API (${API_URL}). Confira se o backend está rodando e se o celular está no mesmo Wi-Fi.`
     );
   }
 

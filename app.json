@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "projeto-marketplace",
+    "name": "App Marketplace",
     "slug": "projeto-marketplace",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -11,6 +11,7 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "br.com.appmarketplace.mobile",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -25,6 +26,14 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Permitir que o $(PRODUCT_NAME) acesse suas fotos para anexar imagens.",
+          "cameraPermission": "Permitir que o $(PRODUCT_NAME) use a câmera para tirar fotos.",
+          "microphonePermission": false
+        }
+      ],
       [
         "expo-location",
         {
