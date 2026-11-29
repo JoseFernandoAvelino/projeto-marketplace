@@ -1,5 +1,5 @@
-import { useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BarraBusca } from "../../components/BarraBusca";
@@ -42,10 +42,12 @@ export default function Explorar() {
     if (params.busca !== undefined) setBusca(params.busca);
   }, [params.busca]);
 
-  useEffect(() => {
-    const espera = setTimeout(() => buscarProdutos(busca, categoria), 400);
-    return () => clearTimeout(espera);
-  }, [busca, categoria]);
+  useFocusEffect(
+    useCallback(() => {
+      const espera = setTimeout(() => buscarProdutos(busca, categoria), 400);
+      return () => clearTimeout(espera);
+    }, [busca, categoria]),
+  );
 
   return (
     <SafeAreaView className="flex-1 bg-[#F7F8FC]" edges={["top"]}>

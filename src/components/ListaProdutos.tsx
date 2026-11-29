@@ -67,6 +67,7 @@ export function ListaProdutos({
           titulo={produto.titulo}
           local={produto.localizacao || "Local não informado"}
           tempo={tempoDesde(produto.criado_em)}
+          destacado={produto.destacado}
           onPress={() =>
             router.push({ pathname: "/produto/[id]", params: { id: String(produto.id) } })
           }

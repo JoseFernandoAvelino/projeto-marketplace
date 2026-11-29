@@ -6,7 +6,6 @@ def buscar_por_cnpj(cnpj):
 
 
 def criar(nome, email, senha_hash, cnpj, telefone):
-    # Um único comando: se a loja falhar, o usuário também não é criado.
     return executar_um(
         """WITH novo_usuario AS (
              INSERT INTO usuarios (nome, email, senha) VALUES (%s, %s, %s) RETURNING id, nome, email
@@ -27,7 +26,7 @@ def listar():
                   COUNT(produtos.id) AS total_produtos
            FROM lojas
            JOIN usuarios ON usuarios.id = lojas.usuario_id
-           LEFT JOIN produtos ON produtos.vendedor_id = usuarios.id
+           LEFT JOIN produtos ON produtos.vendedor_id = usuarios.id AND NOT produtos.pausado
            GROUP BY usuarios.id, lojas.usuario_id
            ORDER BY usuarios.id DESC"""
     )

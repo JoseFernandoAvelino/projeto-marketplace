@@ -13,6 +13,8 @@ Este app funciona como uma vitrine digital completa e conectada a um banco de da
 - **Cadastro e Login de usuários**, integrado ao banco de dados PostgreSQL com segurança.
 - **Lojas**, com cadastro por CNPJ e telefone, destaque na página inicial e página própria com os produtos.
 - **Perfil do vendedor**, com todos os produtos anunciados por um cliente ou loja.
+- **Pausar e reativar anúncios**, que ficam ocultos para os outros usuários enquanto pausados.
+- **Destacar anúncios** na página inicial, com pagamento simulado.
 - **Vitrine de produtos** (abas _Início_ / _Explorar_), listando os itens mais recentes da comunidade com preços e condições.
 - **Anunciar, Editar e Excluir produtos**, permitindo que o usuário tire fotos na hora ou escolha da galeria.
 - **Carrossel de Imagens**, com navegação fluida em anúncios com múltiplas fotos.

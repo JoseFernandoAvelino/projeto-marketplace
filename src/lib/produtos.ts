@@ -16,6 +16,8 @@ export interface Produto {
   localizacao: string;
   imagens: string[];
   criado_em: string;
+  pausado: boolean;
+  destacado: boolean;
 }
 
 export const CATEGORIAS: {

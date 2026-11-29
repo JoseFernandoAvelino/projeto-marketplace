@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.schemas.produto_schema import EdicaoProduto, NovoProduto
+from app.schemas.produto_schema import AcaoDoDono, EdicaoProduto, NovoProduto
 from app.use_cases import produtos
 
 router = APIRouter(tags=["Produtos"])
@@ -12,8 +12,23 @@ def listar_produtos(busca: str | None = None, categoria: str | None = None, vend
 
 
 @router.get("/produtos/{produto_id}")
-def buscar_produto(produto_id: int):
-    return produtos.ver_detalhes.executar(produto_id)
+def buscar_produto(produto_id: int, usuario_id: int | None = None):
+    return produtos.ver_detalhes.executar(produto_id, usuario_id)
+
+
+@router.get("/usuarios/{usuario_id}/anuncios")
+def listar_meus_anuncios(usuario_id: int):
+    return produtos.listar_meus_anuncios.executar(usuario_id)
+
+
+@router.post("/produtos/{produto_id}/pausar")
+def pausar_produto(produto_id: int, dados: AcaoDoDono):
+    return produtos.pausar_produto.executar(produto_id, dados.usuario_id)
+
+
+@router.post("/produtos/{produto_id}/reativar")
+def reativar_produto(produto_id: int, dados: AcaoDoDono):
+    return produtos.reativar_produto.executar(produto_id, dados.usuario_id)
 
 
 @router.post("/produtos", status_code=201)

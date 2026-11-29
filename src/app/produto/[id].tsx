@@ -42,7 +42,7 @@ export default function DetalhesProduto() {
   useFocusEffect(
     useCallback(() => {
       setErro("");
-      api<Produto>(`/produtos/${id}`)
+      api<Produto>(`/produtos/${id}?usuario_id=${usuarioAtual()?.id ?? 0}`)
         .then(setProduto)
         .catch((e) =>
           setErro(
@@ -129,6 +129,26 @@ export default function DetalhesProduto() {
         </View>
 
         <View className="bg-white rounded-b-3xl px-5 pt-5 pb-6 shadow-sm elevation-1">
+          {produto.pausado && (
+            <View className="flex-row items-center bg-[#F2F5F9] rounded-xl p-3 mb-3">
+              <MaterialIcons
+                name="pause-circle-outline"
+                size={18}
+                color="#6D7A70"
+              />
+              <Text className="flex-1 text-[11px] font-bold text-[#6D7A70] ml-2">
+                Anúncio pausado: somente você pode vê-lo.
+              </Text>
+            </View>
+          )}
+          {produto.destacado && (
+            <View className="flex-row items-center self-start bg-[#FEF3C7] px-2 py-1 rounded-md mb-3">
+              <MaterialIcons name="star" size={14} color="#F59E0B" />
+              <Text className="text-[11px] font-bold text-[#B45309] ml-1">
+                Anúncio em destaque
+              </Text>
+            </View>
+          )}
           <View className="flex-row justify-between items-center mb-3">
             <View className="flex-row items-center bg-[#F2F5F9] px-2 py-1 rounded-md">
               <MaterialIcons name="verified" size={14} color="#0051D5" />

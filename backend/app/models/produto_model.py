@@ -2,24 +2,27 @@ from app.db import executar, executar_um
 
 SELECT_PRODUTO = """
     SELECT produtos.*, usuarios.nome AS vendedor_nome,
-           lojas.usuario_id IS NOT NULL AS vendedor_eh_loja
+           lojas.usuario_id IS NOT NULL AS vendedor_eh_loja,
+           EXISTS (SELECT 1 FROM destaques WHERE destaques.produto_id = produtos.id) AS destacado
     FROM produtos
     JOIN usuarios ON usuarios.id = produtos.vendedor_id
     LEFT JOIN lojas ON lojas.usuario_id = usuarios.id
 """
 
 
-def listar(busca=None, categoria=None, vendedor_id=None):
+def listar(busca=None, categoria=None, vendedor_id=None, incluir_pausados=False):
     filtros = []
     valores = []
 
+    if not incluir_pausados:
+        filtros.append("NOT produtos.pausado")
     if busca:
         filtros.append("produtos.titulo ILIKE %s")
         valores.append(f"%{busca}%")
     if categoria:
         filtros.append("produtos.categoria = %s")
         valores.append(categoria)
-    if vendedor_id:
+    if vendedor_id is not None:
         filtros.append("produtos.vendedor_id = %s")
         valores.append(vendedor_id)
 
@@ -36,11 +39,18 @@ def buscar_simples(produto_id):
 
 
 def buscar_vendedor(produto_id):
-    return executar_um("SELECT vendedor_id FROM produtos WHERE id = %s", (produto_id,))
+    return executar_um("SELECT vendedor_id, pausado FROM produtos WHERE id = %s", (produto_id,))
 
 
 def buscar_aceita_proposta(produto_id):
-    return executar_um("SELECT aceita_proposta FROM produtos WHERE id = %s", (produto_id,))
+    return executar_um("SELECT aceita_proposta, pausado FROM produtos WHERE id = %s", (produto_id,))
+
+
+def definir_pausa(produto_id, pausado):
+    return executar_um(
+        "UPDATE produtos SET pausado = %s WHERE id = %s RETURNING *",
+        (pausado, produto_id),
+    )
 
 
 def criar(dados):

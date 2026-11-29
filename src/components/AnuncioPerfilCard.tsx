@@ -7,9 +7,14 @@ interface AnuncioPerfilCardProps {
   local: string;
   visualizacoes?: number;
   imagem?: string;
+  pausado: boolean;
+  destacado?: boolean;
+  ocupado?: boolean;
   onPress?: () => void;
   onEditar?: () => void;
+  onAlternarPausa: () => void;
   onExcluir: () => void;
+  onDestacar: () => void;
 }
 
 export function AnuncioPerfilCard({
@@ -18,9 +23,14 @@ export function AnuncioPerfilCard({
   local,
   visualizacoes = 0,
   imagem,
+  pausado,
+  destacado,
+  ocupado,
   onPress,
   onEditar,
+  onAlternarPausa,
   onExcluir,
+  onDestacar,
 }: AnuncioPerfilCardProps) {
   return (
     <View className="bg-white rounded-2xl mb-4 border border-[#F2F5F9] shadow-sm elevation-1 overflow-hidden">
@@ -42,10 +52,22 @@ export function AnuncioPerfilCard({
         </View>
         <View className="flex-1 ml-3 justify-between py-1">
           <View className="flex-row justify-between items-start">
-            <View className="bg-[#EAF3EE] px-1.5 py-0.5 rounded flex-row items-center">
-              <View className="w-1.5 h-1.5 bg-[#00995D] rounded-full mr-1" />
-              <Text className="text-[9px] font-bold text-[#00995D] uppercase">
-                Ativo
+            <View
+              className={`px-1.5 py-0.5 rounded flex-row items-center ${
+                pausado ? "bg-[#F2F5F9]" : "bg-[#EAF3EE]"
+              }`}
+            >
+              <View
+                className={`w-1.5 h-1.5 rounded-full mr-1 ${
+                  pausado ? "bg-[#6D7A70]" : "bg-[#00995D]"
+                }`}
+              />
+              <Text
+                className={`text-[9px] font-bold uppercase ${
+                  pausado ? "text-[#6D7A70]" : "text-[#00995D]"
+                }`}
+              >
+                {pausado ? "Pausado" : "Ativo"}
               </Text>
             </View>
             <View className="flex-row items-center">
@@ -64,6 +86,14 @@ export function AnuncioPerfilCard({
           </View>
         </View>
       </TouchableOpacity>
+      {destacado ? (
+        <View className="flex-row items-center justify-center bg-[#FEF3C7] py-1.5">
+          <MaterialIcons name="star" size={12} color="#F59E0B" />
+          <Text className="text-[10px] font-bold text-[#B45309] ml-1">
+            Em destaque
+          </Text>
+        </View>
+      ) : null}
       <View className="flex-row border-t border-[#F2F5F9] px-2 py-2">
         <TouchableOpacity
           className="flex-1 flex-row items-center justify-center py-1"
@@ -72,13 +102,19 @@ export function AnuncioPerfilCard({
           <MaterialIcons name="edit" size={14} color="#0051D5" />
           <Text className="text-xs font-bold text-[#0051D5] ml-1">Editar</Text>
         </TouchableOpacity>
-        <TouchableOpacity className="flex-1 flex-row items-center justify-center py-1">
+        <TouchableOpacity
+          className="flex-1 flex-row items-center justify-center py-1"
+          onPress={onAlternarPausa}
+          disabled={ocupado}
+        >
           <MaterialIcons
-            name="pause-circle-outline"
+            name={pausado ? "play-circle-outline" : "pause-circle-outline"}
             size={14}
             color="#6D7A70"
           />
-          <Text className="text-xs font-bold text-[#6D7A70] ml-1">Pausar</Text>
+          <Text className="text-xs font-bold text-[#6D7A70] ml-1">
+            {pausado ? "Reativar" : "Pausar"}
+          </Text>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={onExcluir}
@@ -89,7 +125,10 @@ export function AnuncioPerfilCard({
             Excluir
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity className="flex-1 flex-row items-center justify-center py-1">
+        <TouchableOpacity
+          className="flex-1 flex-row items-center justify-center py-1"
+          onPress={onDestacar}
+        >
           <MaterialIcons name="rocket-launch" size={14} color="#F59E0B" />
           <Text className="text-xs font-bold text-[#F59E0B] ml-1">
             Destacar

@@ -18,6 +18,11 @@ export default function Home() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [busca, setBusca] = useState("");
+  const [filtro, setFiltro] = useState<"todos" | "destacados">("todos");
+  const verDestacados = filtro === "destacados";
+  const produtosVisiveis = verDestacados
+    ? produtos.filter((produto) => produto.destacado)
+    : produtos;
 
   async function carregarProdutos() {
     setCarregando(true);
@@ -35,7 +40,6 @@ export default function Home() {
     try {
       setLojas(await api<Loja[]>("/lojas"));
     } catch {
-      // A falha de conexão já é avisada na lista de produtos.
       setLojas([]);
     }
   }
@@ -78,14 +82,18 @@ export default function Home() {
           <FiltroCategoria
             titulo="Todos"
             icone="grid-view"
-            corPrincipal="#FFFFFF"
-            corFundo="bg-[#006D43]"
+            corPrincipal="#006D43"
+            corFundo="bg-[#EAF3EE]"
+            ativo={!verDestacados}
+            onPress={() => setFiltro("todos")}
           />
           <FiltroCategoria
             titulo="Destacados"
             icone="star"
             corPrincipal="#F59E0B"
             corFundo="bg-[#FEF3C7]"
+            ativo={verDestacados}
+            onPress={() => setFiltro("destacados")}
           />
           <FiltroCategoria
             titulo="Em Alta"
@@ -94,72 +102,82 @@ export default function Home() {
             corFundo="bg-[#FEE2E2]"
           />
         </ScrollView>
-        <View className="px-5 mb-8">
-          <View className="bg-[#EAF3EE] rounded-2xl p-3 relative overflow-hidden">
-            <View className="flex-row items-center mb-2">
-              <MaterialIcons name="location-on" size={14} color="#00995D" />
-              <Text className="text-[10px] font-bold text-[#00995D] ml-1 tracking-widest uppercase">
-                Cidade Surubim • PE
-              </Text>
-            </View>
-            <Text className="text-xl font-black text-[#00331D] mb-2 leading-tight">
-              Compre e venda perto de você
-            </Text>
-            <Text className="text-xs text-[#005232] leading-relaxed">
-              Negociação rápida, sem frete caro e direto com seus vizinhos.
-            </Text>
-            <View className="absolute right-4 top-1/2 -translate-y-6 w-12 h-12 bg-white rounded-full items-center justify-center shadow-sm elevation-2">
-              <MaterialIcons name="edit-location" size={40} color="#006D43" />
-            </View>
-          </View>
-        </View>
-        <View className="pl-5 mb-8">
-          <Text className="text-lg font-bold text-[#111] mb-4">
-            Vendedores Locais Verificados
-          </Text>
-          {lojas.length === 0 ? (
-            <Text className="text-xs text-[#6D7A70] pr-5">
-              Nenhuma loja cadastrada ainda.
-            </Text>
-          ) : (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              {lojas.slice(0, 8).map((loja) => (
-                <LojaAvatar
-                  key={loja.id}
-                  nome={loja.nome}
-                  onPress={() =>
-                    router.push({
-                      pathname: "/vendedor/[id]",
-                      params: { id: String(loja.id) },
-                    })
-                  }
-                />
-              ))}
-              <TouchableOpacity
-                className="items-center mr-5 px-2"
-                onPress={() => router.push("/lojas")}
-              >
-                <View className="w-16 h-16 bg-[#F2F5F9] rounded-full items-center justify-center mb-1.5">
+        {!verDestacados && (
+          <>
+            <View className="px-5 mb-8">
+              <View className="bg-[#EAF3EE] rounded-2xl p-3 relative overflow-hidden">
+                <View className="flex-row items-center mb-2">
+                  <MaterialIcons name="location-on" size={14} color="#00995D" />
+                  <Text className="text-[10px] font-bold text-[#00995D] ml-1 tracking-widest uppercase">
+                    Cidade Surubim • PE
+                  </Text>
+                </View>
+                <Text className="text-xl font-black text-[#00331D] mb-2 leading-tight">
+                  Compre e venda perto de você
+                </Text>
+                <Text className="text-xs text-[#005232] leading-relaxed">
+                  Negociação rápida, sem frete caro e direto com seus vizinhos.
+                </Text>
+                <View className="absolute right-4 top-1/2 -translate-y-6 w-12 h-12 bg-white rounded-full items-center justify-center shadow-sm elevation-2">
                   <MaterialIcons
-                    name="arrow-forward"
-                    size={24}
-                    color="#6D7A70"
+                    name="edit-location"
+                    size={40}
+                    color="#006D43"
                   />
                 </View>
-                <Text className="text-[11px] font-bold text-[#6D7A70]">
-                  Ver mais
+              </View>
+            </View>
+            <View className="pl-5 mb-8">
+              <Text className="text-lg font-bold text-[#111] mb-4">
+                Vendedores Locais Verificados
+              </Text>
+              {lojas.length === 0 ? (
+                <Text className="text-xs text-[#6D7A70] pr-5">
+                  Nenhuma loja cadastrada ainda.
                 </Text>
-              </TouchableOpacity>
-            </ScrollView>
-          )}
-        </View>
+              ) : (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                  {lojas.slice(0, 8).map((loja) => (
+                    <LojaAvatar
+                      key={loja.id}
+                      nome={loja.nome}
+                      onPress={() =>
+                        router.push({
+                          pathname: "/vendedor/[id]",
+                          params: { id: String(loja.id) },
+                        })
+                      }
+                    />
+                  ))}
+                  <TouchableOpacity
+                    className="items-center mr-5 px-2"
+                    onPress={() => router.push("/lojas")}
+                  >
+                    <View className="w-16 h-16 bg-[#F2F5F9] rounded-full items-center justify-center mb-1.5">
+                      <MaterialIcons
+                        name="arrow-forward"
+                        size={24}
+                        color="#6D7A70"
+                      />
+                    </View>
+                    <Text className="text-[11px] font-bold text-[#6D7A70]">
+                      Ver mais
+                    </Text>
+                  </TouchableOpacity>
+                </ScrollView>
+              )}
+            </View>
+          </>
+        )}
         <View className="px-5 flex-row justify-between items-end mb-4">
           <View>
             <Text className="text-lg font-bold text-[#111]">
-              Anúncios Recentes
+              {verDestacados ? "Anúncios em Destaque" : "Anúncios Recentes"}
             </Text>
             <Text className="text-xs text-[#6D7A70]">
-              Os produtos mais novos da sua região
+              {verDestacados
+                ? "Produtos destacados pelos vendedores"
+                : "Os produtos mais novos da sua região"}
             </Text>
           </View>
           <TouchableOpacity
@@ -174,10 +192,18 @@ export default function Home() {
         </View>
         <View className="px-5">
           <ListaProdutos
-            produtos={produtos}
+            produtos={produtosVisiveis}
             carregando={carregando}
             erro={erro}
             onTentarDeNovo={carregarTudo}
+            vazioTitulo={
+              verDestacados ? "Nenhum anúncio em destaque" : undefined
+            }
+            vazioTexto={
+              verDestacados
+                ? "Destaque um anúncio seu pela aba Perfil."
+                : undefined
+            }
           />
         </View>
       </ScrollView>

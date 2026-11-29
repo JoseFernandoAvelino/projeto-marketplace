@@ -6,6 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from app.exceptions import DadosInvalidos, ErroDeNegocio, NaoAutenticado, NaoEncontrado, SemPermissao
 from app.routes import (
     conversa_routes,
+    destaque_routes,
     foto_routes,
     loja_routes,
     produto_routes,
@@ -49,6 +50,7 @@ def inicio():
 app.include_router(usuario_routes.router)
 app.include_router(loja_routes.router)
 app.include_router(produto_routes.router)
+app.include_router(destaque_routes.router)
 app.include_router(foto_routes.router)
 app.include_router(conversa_routes.router)
 app.include_router(proposta_routes.router)

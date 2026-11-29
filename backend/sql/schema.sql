@@ -1,9 +1,9 @@
-DROP TABLE IF EXISTS mensagens, propostas, conversas, produtos, lojas, usuarios CASCADE;
+DROP TABLE IF EXISTS mensagens, propostas, conversas, destaques, produtos, lojas, usuarios CASCADE;
 
 CREATE TABLE usuarios (
   id         SERIAL PRIMARY KEY,
   nome       VARCHAR(100) NOT NULL,
-  cpf        VARCHAR(11)  UNIQUE,  -- vazio nas contas de loja
+  cpf        VARCHAR(11)  UNIQUE,
   email      VARCHAR(150) NOT NULL UNIQUE,
   senha      TEXT         NOT NULL,
   criado_em  TIMESTAMP    NOT NULL DEFAULT NOW()
@@ -27,8 +27,16 @@ CREATE TABLE produtos (
   faz_entrega      BOOLEAN       NOT NULL DEFAULT FALSE,
   aceita_troca     BOOLEAN       NOT NULL DEFAULT FALSE,
   localizacao      VARCHAR(120)  NOT NULL DEFAULT '',
-  imagens          TEXT[]        NOT NULL DEFAULT '{}',  
+  imagens          TEXT[]        NOT NULL DEFAULT '{}',
+  pausado          BOOLEAN       NOT NULL DEFAULT FALSE,
   criado_em        TIMESTAMP     NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE destaques (
+  id          SERIAL PRIMARY KEY,
+  produto_id  INTEGER       NOT NULL REFERENCES produtos(id) ON DELETE CASCADE,
+  valor       NUMERIC(10,2) NOT NULL,
+  criado_em   TIMESTAMP     NOT NULL DEFAULT NOW()
 );
 
 

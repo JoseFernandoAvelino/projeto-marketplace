@@ -9,6 +9,7 @@ interface ProdutoCardProps {
   titulo: string;
   local: string;
   tempo: string;
+  destacado?: boolean;
   onPress?: () => void;
 }
 
@@ -20,12 +21,15 @@ export function ProdutoCard({
   titulo,
   local,
   tempo,
+  destacado,
   onPress,
 }: ProdutoCardProps) {
   return (
     <TouchableOpacity
       onPress={onPress}
-      className="w-[48%] bg-white rounded-2xl mb-4 shadow-sm elevation-1 overflow-hidden"
+      className={`w-[48%] bg-white rounded-2xl mb-4 shadow-sm elevation-1 overflow-hidden border-2 ${
+        destacado ? "border-[#F59E0B]" : "border-transparent"
+      }`}
       activeOpacity={0.8}
     >
       <View className="relative w-full h-36 bg-[#F2F5F9] items-center justify-center">
@@ -48,6 +52,14 @@ export function ProdutoCard({
         <View className="absolute top-2 right-2 w-7 h-7 bg-white/90 rounded-full items-center justify-center shadow-sm">
           <MaterialIcons name="favorite-border" size={14} color="#555" />
         </View>
+        {destacado && (
+          <View className="absolute bottom-2 left-2 flex-row items-center bg-[#F59E0B] px-2 py-1 rounded-md">
+            <MaterialIcons name="star" size={10} color="#FFF" />
+            <Text className="text-[9px] font-bold text-white uppercase ml-1">
+              Destaque
+            </Text>
+          </View>
+        )}
       </View>
       <View className="p-3">
         <Text className="text-base font-black text-[#006D43] mb-1">

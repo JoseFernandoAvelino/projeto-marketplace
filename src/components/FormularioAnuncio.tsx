@@ -50,7 +50,9 @@ export function FormularioAnuncio({ produtoId }: FormularioAnuncioProps) {
 
   useEffect(() => {
     if (!ehEdicao) return;
-    api<Produto>(`/produtos/${produtoId}`)
+    api<Produto>(
+      `/produtos/${produtoId}?usuario_id=${usuarioAtual()?.id ?? 0}`,
+    )
       .then((p) => {
         setTitulo(p.titulo);
         setCategoria(p.categoria);

@@ -20,6 +20,10 @@ class NovoProduto(BaseModel):
     imagens: list[str] = []
 
 
+class AcaoDoDono(BaseModel):
+    usuario_id: int
+
+
 class EdicaoProduto(BaseModel):
     usuario_id: int
     titulo: str | None = Field(None, min_length=1, max_length=70)

@@ -23,12 +23,17 @@ export default function Perfil() {
   const ehLoja = usuario?.tipo === "loja";
   const [anuncios, setAnuncios] = useState<Produto[]>([]);
   const [carregando, setCarregando] = useState(true);
+  const [aba, setAba] = useState<"ativos" | "pausados">("ativos");
+  const [alterandoId, setAlterandoId] = useState<number | null>(null);
+  const ativos = anuncios.filter((anuncio) => !anuncio.pausado);
+  const pausados = anuncios.filter((anuncio) => anuncio.pausado);
+  const anunciosDaAba = aba === "ativos" ? ativos : pausados;
 
   useFocusEffect(
     useCallback(() => {
       if (!usuario) return;
       setCarregando(true);
-      api<Produto[]>(`/produtos?vendedor_id=${usuario.id}`)
+      api<Produto[]>(`/usuarios/${usuario.id}/anuncios`)
         .then(setAnuncios)
         .catch(() => setAnuncios([]))
         .finally(() => setCarregando(false));
@@ -38,6 +43,64 @@ export default function Perfil() {
   function sairDaConta() {
     sair();
     router.replace("/");
+  }
+
+  async function alternarPausa(anuncio: Produto) {
+    if (!usuario) return;
+    const pausar = !anuncio.pausado;
+    setAlterandoId(anuncio.id);
+    try {
+      await api(`/produtos/${anuncio.id}/${pausar ? "pausar" : "reativar"}`, {
+        metodo: "POST",
+        corpo: { usuario_id: usuario.id },
+      });
+      setAnuncios((prev) =>
+        prev.map((p) => (p.id === anuncio.id ? { ...p, pausado: pausar } : p)),
+      );
+      Alert.alert(
+        pausar ? "Anúncio pausado" : "Anúncio reativado",
+        pausar
+          ? "Ele não aparece para os outros usuários até você reativar."
+          : "Ele voltou a aparecer para os outros usuários.",
+      );
+    } catch (e) {
+      Alert.alert(
+        "Erro",
+        e instanceof Error ? e.message : "Não foi possível alterar o anúncio.",
+      );
+    } finally {
+      setAlterandoId(null);
+    }
+  }
+
+  function confirmarPausa(anuncio: Produto) {
+    Alert.alert(
+      "Pausar Anúncio",
+      "Tem certeza que deseja pausar este anúncio? Ele deixará de aparecer para os outros usuários.",
+      [
+        { text: "Cancelar", style: "cancel" },
+        { text: "Pausar", onPress: () => alternarPausa(anuncio) },
+      ],
+    );
+  }
+
+  function destacar(anuncio: Produto) {
+    if (anuncio.pausado) {
+      return Alert.alert(
+        "Anúncio pausado",
+        "Reative o anúncio antes de destacá-lo.",
+      );
+    }
+    if (anuncio.destacado) {
+      return Alert.alert(
+        "Já está em destaque",
+        "Este anúncio já aparece na aba Destacados.",
+      );
+    }
+    router.push({
+      pathname: "/destacar/[id]",
+      params: { id: String(anuncio.id) },
+    });
   }
 
   const confirmarExclusao = (id: number) => {
@@ -174,32 +237,67 @@ export default function Perfil() {
             </TouchableOpacity>
           </View>
           <View className="flex-row bg-[#F2F5F9] rounded-full p-1 mb-4">
-            <TouchableOpacity className="flex-1 bg-white py-2 rounded-full items-center shadow-sm">
-              <Text className="text-[11px] font-bold text-[#111]">
-                Ativos ({anuncios.length})
+            <TouchableOpacity
+              className={`flex-1 py-2 rounded-full items-center ${
+                aba === "ativos" ? "bg-white" : "bg-transparent"
+              }`}
+              onPress={() => setAba("ativos")}
+            >
+              <Text
+                className={`text-[11px] ${
+                  aba === "ativos" ? "font-bold text-[#111]" : "text-[#6D7A70]"
+                }`}
+              >
+                Ativos ({ativos.length})
               </Text>
             </TouchableOpacity>
             <TouchableOpacity className="flex-1 py-2 rounded-full items-center">
               <Text className="text-[11px] text-[#6D7A70]">Vendidos (0)</Text>
             </TouchableOpacity>
-            <TouchableOpacity className="flex-1 py-2 rounded-full items-center">
-              <Text className="text-[11px] text-[#6D7A70]">Pausados (0)</Text>
+            <TouchableOpacity
+              className={`flex-1 py-2 rounded-full items-center ${
+                aba === "pausados" ? "bg-white" : "bg-transparent"
+              }`}
+              onPress={() => setAba("pausados")}
+            >
+              <Text
+                className={`text-[11px] ${
+                  aba === "pausados"
+                    ? "font-bold text-[#111]"
+                    : "text-[#6D7A70]"
+                }`}
+              >
+                Pausados ({pausados.length})
+              </Text>
             </TouchableOpacity>
           </View>
           {carregando && usuario ? (
             <ActivityIndicator color="#006D43" style={{ marginVertical: 24 }} />
-          ) : anuncios.length === 0 ? (
+          ) : anunciosDaAba.length === 0 ? (
             <Text className="text-xs text-[#6D7A70] text-center my-6">
-              Você ainda não tem anúncios publicados.
+              {anuncios.length === 0
+                ? "Você ainda não tem anúncios publicados."
+                : aba === "ativos"
+                  ? "Nenhum anúncio ativo no momento."
+                  : "Nenhum anúncio pausado."}
             </Text>
           ) : (
-            anuncios.map((anuncio) => (
+            anunciosDaAba.map((anuncio) => (
               <AnuncioPerfilCard
                 key={anuncio.id}
                 titulo={anuncio.titulo}
                 preco={formatarPreco(anuncio.preco)}
                 local={anuncio.localizacao}
                 imagem={anuncio.imagens?.[0]}
+                pausado={anuncio.pausado}
+                destacado={anuncio.destacado}
+                ocupado={alterandoId === anuncio.id}
+                onAlternarPausa={() =>
+                  anuncio.pausado
+                    ? alternarPausa(anuncio)
+                    : confirmarPausa(anuncio)
+                }
+                onDestacar={() => destacar(anuncio)}
                 onPress={() =>
                   router.push({
                     pathname: "/produto/[id]",

@@ -1,6 +1,5 @@
 from app.db import executar_um
 
-# O tipo da conta vem da existência de um registro na tabela lojas.
 TIPO_DA_CONTA = "CASE WHEN lojas.usuario_id IS NULL THEN 'cliente' ELSE 'loja' END AS tipo"
 COM_LOJA = "usuarios LEFT JOIN lojas ON lojas.usuario_id = usuarios.id"
 

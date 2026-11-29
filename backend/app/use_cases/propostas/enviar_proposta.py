@@ -6,6 +6,8 @@ from app.use_cases.propostas.formatacao import em_reais
 
 def executar(usuario_id, produto_id, valor):
     produto = produto_model.buscar_aceita_proposta(produto_id)
+    if produto and produto["pausado"]:
+        raise DadosInvalidos("Este anúncio está pausado.")
     if produto and not produto["aceita_proposta"]:
         raise DadosInvalidos("Este anúncio não aceita propostas.")
 
