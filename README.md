@@ -47,7 +47,11 @@ O projeto evoluiu para uma aplicação **Full-Stack**, estruturada da seguinte f
 ```text
 projeto-marketplace/
 ├── backend/                  # Servidor, API e Banco de Dados (Python)
-│   ├── app/                  # Rotas (produtos.py, etc), db.py e main.py
+│   ├── app/                  # main.py, db.py e exceptions.py
+│   │   ├── routes/           # Endpoints da API
+│   │   ├── use_cases/        # Regras de negócio, um arquivo por caso de uso
+│   │   ├── models/           # Consultas SQL
+│   │   └── schemas/          # Validação dos dados de entrada
 │   ├── uploads/              # Imagens dos anúncios salvas localmente
 │   └── venv/                 # Ambiente virtual do Python
 │

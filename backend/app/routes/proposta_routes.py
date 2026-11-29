@@ -1,16 +1,16 @@
 from fastapi import APIRouter
 
-from app.controllers import proposta_controller
 from app.schemas.proposta_schema import NovaProposta, RespostaProposta
+from app.use_cases import propostas
 
 router = APIRouter(tags=["Propostas"])
 
 
 @router.post("/propostas", status_code=201)
 def fazer_proposta(dados: NovaProposta):
-    return proposta_controller.fazer(dados)
+    return propostas.enviar_proposta.executar(dados.usuario_id, dados.produto_id, dados.valor)
 
 
 @router.put("/propostas/{proposta_id}")
 def responder_proposta(proposta_id: int, dados: RespostaProposta):
-    return proposta_controller.responder(proposta_id, dados)
+    return propostas.responder_proposta.executar(proposta_id, dados.usuario_id, dados.status)

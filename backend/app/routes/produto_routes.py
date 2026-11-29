@@ -1,36 +1,33 @@
-from fastapi import APIRouter, File, UploadFile
+from fastapi import APIRouter
 
-from app.controllers import produto_controller
 from app.schemas.produto_schema import EdicaoProduto, NovoProduto
+from app.use_cases import produtos
 
 router = APIRouter(tags=["Produtos"])
 
 
 @router.get("/produtos")
 def listar_produtos(busca: str | None = None, categoria: str | None = None, vendedor_id: int | None = None):
-    return produto_controller.listar(busca, categoria, vendedor_id)
+    return produtos.explorar_produtos.executar(busca, categoria, vendedor_id)
 
 
 @router.get("/produtos/{produto_id}")
 def buscar_produto(produto_id: int):
-    return produto_controller.buscar(produto_id)
+    return produtos.ver_detalhes.executar(produto_id)
 
 
 @router.post("/produtos", status_code=201)
 def publicar_produto(dados: NovoProduto):
-    return produto_controller.publicar(dados)
+    return produtos.publicar_produto.executar(dados.model_dump())
 
 
 @router.put("/produtos/{produto_id}")
 def editar_produto(produto_id: int, dados: EdicaoProduto):
-    return produto_controller.editar(produto_id, dados)
+    return produtos.editar_produto.executar(
+        produto_id, dados.usuario_id, dados.model_dump(exclude_unset=True)
+    )
 
 
 @router.delete("/produtos/{id}")
 def excluir_produto(id: int):
-    return produto_controller.excluir(id)
-
-
-@router.post("/uploads")
-def upload_imagem(file: UploadFile = File(...)):
-    return produto_controller.upload_imagem(file)
+    return produtos.excluir_produto.executar(id)

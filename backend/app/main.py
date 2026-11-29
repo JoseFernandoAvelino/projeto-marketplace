@@ -1,9 +1,17 @@
-
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.views import conversa_view, produto_view, proposta_view, upload_view, usuario_view
+from app.exceptions import DadosInvalidos, ErroDeNegocio, NaoAutenticado, NaoEncontrado, SemPermissao
+from app.routes import conversa_routes, foto_routes, produto_routes, proposta_routes, usuario_routes
+
+STATUS_DOS_ERROS = {
+    DadosInvalidos: 400,
+    NaoAutenticado: 401,
+    SemPermissao: 403,
+    NaoEncontrado: 404,
+}
 
 app = FastAPI(
     title="API do Marketplace",
@@ -21,13 +29,18 @@ app.add_middleware(
 )
 
 
+@app.exception_handler(ErroDeNegocio)
+def tratar_erro_de_negocio(request: Request, erro: ErroDeNegocio):
+    return JSONResponse(status_code=STATUS_DOS_ERROS[type(erro)], content={"detail": str(erro)})
+
+
 @app.get("/", tags=["Início"])
 def inicio():
     return {"api": "Marketplace", "status": "ok", "documentacao": "/docs"}
 
 
-app.include_router(usuario_view.router)
-app.include_router(produto_view.router)
-app.include_router(upload_view.router)
-app.include_router(conversa_view.router)
-app.include_router(proposta_view.router)
+app.include_router(usuario_routes.router)
+app.include_router(produto_routes.router)
+app.include_router(foto_routes.router)
+app.include_router(conversa_routes.router)
+app.include_router(proposta_routes.router)
