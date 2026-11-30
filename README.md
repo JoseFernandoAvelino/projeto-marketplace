@@ -64,7 +64,7 @@ A versão mais recente do aplicativo para Android pode ser baixada pelo link aba
 
 O back-end está hospedado e pode ser acessado pelo endereço:
 
-- **URL da API:** https://projeto-marketplace-23o0.onrender.com
+- **URL da API:** https://projeto-marketplace-23o0.onrender.com/docs
 
 ---
 
