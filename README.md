@@ -6,7 +6,7 @@ Aplicativo mobile de **marketplace** desenvolvido com [Expo](https://expo.dev), 
 
 ## Sobre o projeto
 
-Este app funciona como uma vitrine digital completa e conectada a um banco de dados real. Qualquer pessoa cadastrada pode anunciar itens à venda, enviar fotos diretamente da câmera ou galeria, e navegar para comprar produtos anunciados por outros usuários ou lojas. O app possui um sistema de chat para que os usuários possam conversar e negociar entre si, através de mensagens ou propostas. Também é possível editar o seu perfil e destacar seus produtos, para que eles fiquem mais chamativos na vitrine.
+Este app funciona como uma vitrine digital completa e conectada a um banco de dados real. Qualquer pessoa cadastrada pode anunciar itens à venda, enviar fotos diretamente da câmera ou galeria, e navegar para comprar produtos anunciados por outros usuários ou lojas. O app possui um sistema de chat para que os usuários possam conversar e negociar entre si, através de mensagens ou propostas. Também é possível editar o seu perfil e destacar seus produtos, para que eles fiquem mais chamativos.
 
 ### Funcionalidades principais
 
@@ -45,10 +45,36 @@ O design das interfaces e o protótipo navegável foram desenvolvidos no Figma.
 Abaixo estão os diagramas que ilustram a arquitetura e as principais interações do sistema:
 
 **1. Diagrama de Casos de Uso**  
-![Diagrama de Casos de Uso](/docs/DiagramaCasosDeUsoMarketplace2.png)
+![Diagrama de Casos de Uso](/docs/DiagramaCasosDeUsoMarketplace.png)
 
 **2. Diagrama de Classes**  
-![Nome do Diagrama 2](/docs/DiagramaDeClasses.png)
+![Diagrama de Classes](/docs/DiagramaDeClasses.png)
+
+---
+
+## APK para Android
+
+A versão mais recente do aplicativo para Android pode ser baixada pelo link abaixo:
+
+- [Baixar APK - Última versão](https://github.com/JoseFernandoAvelino/projeto-marketplace/releases/latest)
+
+---
+
+## API
+
+O back-end está hospedado e pode ser acessado pelo endereço:
+
+- **URL da API:** https://projeto-marketplace-23o0.onrender.com
+
+---
+
+## Como gerar o build Android
+
+Para gerar uma nova versão do aplicativo Android utilizando o EAS Build, execute o comando:
+
+```bash
+npx eas-cli@latest build -p android --profile preview
+```
 
 ---
 
@@ -63,16 +89,15 @@ projeto-marketplace/
 │   │   ├── routes/           # Endpoints da API
 │   │   ├── use_cases/        # Regras de negócio, um arquivo por caso de uso
 │   │   ├── models/           # Consultas SQL
-│   │   └── schemas/          # Validação dos dados de entrada
+│   │   └── schemas/           # Validação dos dados de entrada
 │   ├── uploads/              # Imagens dos anúncios salvas localmente
 │   └── venv/                 # Ambiente virtual do Python
-│
 ├── src/                      # Front-end Mobile (Expo/React Native)
 │   ├── app/                  # Telas do app (Início, Anunciar, Editar, Produto Detalhes)
-│   ├── components/           # Componentes reutilizáveis (CabeçalhoAba, Botões, Cards)
+│   ├── components/            # Componentes reutilizáveis (CabeçalhoAba, Botões, Cards)
 │   └── lib/                  # Lógica de conexão (api.ts com IP dinâmico)
-├── assets/                   # Imagens e ícones estáticos do app
-└── package.json              # Dependências JavaScript
+├── assets/                    # Imagens e ícones estáticos do app
+└── package.json               # Dependências JavaScript
 ```
 
 ---
@@ -83,13 +108,13 @@ Como o projeto agora possui servidor e banco de dados, você precisará rodar o 
 
 ### Pré-requisitos
 
-| Ferramenta        | Para que serve                                       |
-| ----------------- | ---------------------------------------------------- |
-| **Node.js** (LTS) | Rodar o `npm` e iniciar o aplicativo Expo            |
-| **Python** (3.8+) | Rodar o servidor FastAPI do back-end                 |
-| **PostgreSQL**    | Banco de dados onde anúncios e usuários ficam salvos |
-| **Git**           | Baixar o projeto do repositório                      |
-| **Expo Go**       | Testar o app diretamente no seu celular físico       |
+| Ferramenta | Para que serve |
+|---|---|
+| **Node.js (LTS)** | Rodar o `npm` e iniciar o aplicativo Expo |
+| **Python (3.8+)** | Rodar o servidor FastAPI do back-end |
+| **PostgreSQL** | Banco de dados onde anúncios e usuários ficam salvos |
+| **Git** | Baixar o projeto do repositório |
+| **Expo Go** | Testar o app diretamente no seu celular físico |
 
 ### 1. Clonar o repositório
 
@@ -119,11 +144,11 @@ pip install -r requirements.txt
 
 Configure o banco de dados e as imagens: copie `backend/.env.example` para `backend/.env` e preencha.
 
-| Variável              | O que colocar                                                                                             |
-| --------------------- | --------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`        | Conexão do PostgreSQL. No Supabase, use a opção **Session pooler** do botão **Connect**.                   |
-| `SUPABASE_URL`        | Endereço do projeto (`https://xxxx.supabase.co`).                                                          |
-| `SUPABASE_SECRET_KEY` | Chave secreta (`sb_secret_...`). Nunca envie essa chave para o GitHub nem coloque no aplicativo.           |
+| Variável | O que colocar |
+|---|---|
+| `DATABASE_URL` | Conexão do PostgreSQL. No Supabase, use a opção **Session pooler** do botão **Connect**. |
+| `SUPABASE_URL` | Endereço do projeto (`https://xxxx.supabase.co`). |
+| `SUPABASE_SECRET_KEY` | Chave secreta (`sb_secret_...`). Nunca envie essa chave para o GitHub nem coloque no aplicativo. |
 
 No Supabase, crie em **Storage** um bucket **público** chamado `fotos`. Sem as variáveis `SUPABASE_URL` e `SUPABASE_SECRET_KEY`, as imagens são salvas na pasta `backend/uploads`.
 
